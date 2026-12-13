@@ -39,7 +39,7 @@
   .wake h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,5vw,40px);margin:0 0 12px}
   .wake p{color:var(--dim);max-width:34ch;margin:0 0 26px;line-height:1.5}
   .bar{width:min(320px,70vw);height:3px;border-radius:3px;background:#f2eee51f;overflow:hidden}
-  .bar i{display:block;height:100%;width:40%;background:var(--acc);border-radius:3px;animation:slide 1.3s ease-in-out infinite}
+  .bar i{display:block;height:100%;width:40%;background:var(--acc);border-radius:3px;animation:slide 0.8s ease-in-out infinite}
   @keyframes slide{0%{margin-left:-40%}100%{margin-left:100%}}
   .retry{display:none;margin-top:26px;font-family:var(--ui);font-weight:600;font-size:14px;color:var(--bg);background:var(--acc);border:none;border-radius:9px;padding:11px 18px;cursor:pointer}
   .wake.timeout .bar{display:none}
@@ -63,7 +63,7 @@
 
   <section class="wake" id="wake" aria-live="polite">
     <h2 id="wakeTitle">Waking up</h2>
-    <p id="wakeNote">About 5&ndash;10 seconds. Live planes, trains and buses fill in shortly after.</p>
+    <p id="wakeNote">A couple of seconds.</p>
     <div class="bar"><i></i></div>
     <button class="retry" id="retry">Try again</button>
   </section>
@@ -84,7 +84,9 @@
   var CITIES = [
     { id:'atlanta', name:'Atlanta', region:'Georgia', url:'https://living-atlanta.fly.dev', tint:'#2f5d49', live:true },
     { id:'msp', name:'Minneapolis–St. Paul', region:'Minnesota', url:'https://living-msp.fly.dev', tint:'#2b4a63', live:true },
-    { id:'la', name:'Los Angeles', region:'California', url:null, tint:'#5a4733', live:false }
+    { id:'la', name:'Los Angeles', region:'California', url:null, tint:'#5a4733', live:false },
+    { id:'london', name:'London', region:'England', url:null, tint:'#3a4654', live:false },
+    { id:'paris', name:'Paris', region:'France', url:null, tint:'#5c5140', live:false }
   ];
   var grid = document.getElementById('cities');
   CITIES.forEach(function(c){
