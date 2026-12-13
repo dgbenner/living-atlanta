@@ -61,6 +61,28 @@
     ["Grant Park", { "x": 1992, "z": 1852, "dist": 4200, "az": 45, "tilt": 30 }],
     ["Whole city", { "x": 0, "z": 0, "dist": 32000, "az": 0, "tilt": 50 }]
   ],
+  "look": {
+    "ground": {
+      "land": "#d3ccb9",
+      "park": "#8fbc62",
+      "grass": "#9dc66a",
+      "wood": "#6da14f",
+      "pitch": "#86b062",
+      "cemetery": "#9bb67e",
+      "golf": "#93ba6c",
+      "reserve": "#88ac68",
+      "scrub": "#8ea46a",
+      "aerodrome": "#a9bb88",
+      "apron": "#b7b4ad",
+      "taxiway": "#8f8e8b",
+      "pool": "#5fb8bf",
+      "water": "#3f8a8c",
+      "sidewalk": "#cfc8ba",
+      "footpath": "#ddd3bf"
+    },
+    "water": ["#4b807d", "#306c6c", "#22545b"],
+    "grade": { "warm": [1.04, 1, 0.95], "sat": 1.12, "haze": 0.75 }
+  },
   "text": {
     "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
   }
