@@ -1,7 +1,7 @@
 # Fly.io app for Living Atlanta. Deploy with:  fly deploy -c fly.atlanta.toml
 # Scale-to-zero: the machine stops when idle and starts on the next request (min_machines_running = 0).
 app = 'living-atlanta'
-primary_region = 'atl'
+primary_region = 'iad'
 
 [build]
   dockerfile = 'Dockerfile'
