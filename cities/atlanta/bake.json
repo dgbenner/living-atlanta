@@ -1,4 +1,5 @@
 {
   "osm": "https://download.geofabrik.de/north-america/us/georgia-latest.osm.pbf",
-  "gtfs": []
+  "gtfs": ["https://www.itsmarta.com/google_transit_feed/google_transit.zip"],
+  "landmarks": [["Georgia State Capitol", "civic", 0]]
 }

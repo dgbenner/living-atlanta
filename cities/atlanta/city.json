@@ -36,6 +36,14 @@
     "climate": "ATLthr 9",
     "airnow": ["Atlanta", "GA"]
   },
+  "transit": [
+    {
+      "id": "marta",
+      "name": "MARTA",
+      "vehicles": "https://gtfs-rt.itsmarta.com/TMGTFSRealTimeWebService/vehicle/vehiclepositions.pb",
+      "gtfs": "https://www.itsmarta.com/google_transit_feed/google_transit.zip"
+    }
+  ],
   "view": {
     "open": { "x": -148, "z": -776, "dist": 6500, "az": 45, "tilt": 26.6 },
     "openPhone": { "x": -148, "z": -776, "dist": 9500, "az": 45, "tilt": 26.6 }

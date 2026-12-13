@@ -1,0 +1,26 @@
+[
+ {
+  "id": "transit-marta",
+  "name": "MARTA rail, bus and the Atlanta Streetcar",
+  "provider": "Metropolitan Atlanta Rapid Transit Authority",
+  "category": "transit",
+  "docs": "https://www.itsmarta.com/app-developer-resources.aspx",
+  "endpoint": "https://gtfs-rt.itsmarta.com/TMGTFSRealTimeWebService/vehicle/vehiclepositions.pb",
+  "dataType": "GTFS-realtime vehicle positions",
+  "coverage": "Metro Atlanta (Fulton, DeKalb, Clayton); heavy rail, bus and the Atlanta Streetcar",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "not published; polled every 15 s",
+  "updateFrequency": "seconds",
+  "observedLatency": null,
+  "license": "MARTA developer resources: realtime and static GTFS published openly for app developers (as reported from the provider's page; re-read the terms before going public). Static schedule at https://www.itsmarta.com/google_transit_feed/google_transit.zip.",
+  "class": "live",
+  "status": "integrated",
+  "tested": {
+   "at": "2026-12-13",
+   "result": "HTTP 200, 12 kB of GTFS-realtime protobuf (v2.0); static GTFS 23.9 MB with 4 heavy-rail lines (Red, Gold, Green, Blue), the Atlanta Streetcar and 81 bus routes"
+  },
+  "limitations": "One feed for all modes; the Atlanta Streetcar may not always report a live vehicle position. Served behind an Azure gateway that answers with a 302 redirect, so the fetch must follow redirects.",
+  "adapter": "server/src/adapters/transit/gtfs-rt.ts"
+ }
+]
