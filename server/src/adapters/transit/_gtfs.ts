@@ -39,8 +39,9 @@ export function vehiclePositions(buf: Buffer): { t?: number; vehicles: RtVehicle
   return { t: t ? t * 1000 : undefined, vehicles };
 }
 
-/** Read selected files from a GTFS zip (central directory, stored or deflated; no zip64). */
-export function unzip(buf: Buffer, names: string[]): Record<string, string> {
+/** Read selected files from a GTFS zip (central directory, stored or deflated; no zip64). `maxBytes` caps each
+ *  file's inflated size (default 50 MB); raise it for a large feed's stop_times.txt. */
+export function unzip(buf: Buffer, names: string[], maxBytes = 50e6): Record<string, string> {
   const out: Record<string, string> = {};
   let e = buf.length - 22; while (e >= 0 && buf.readUInt32LE(e) !== 0x06054b50) e--;
   if (e < 0) throw new Error('not a zip file');
@@ -50,7 +51,7 @@ export function unzip(buf: Buffer, names: string[]): Record<string, string> {
     const name = buf.toString('utf8', p + 46, p + 46 + nl);
     if (names.includes(name)) {
       const data = off + 30 + buf.readUInt16LE(off + 26) + buf.readUInt16LE(off + 28), body = buf.subarray(data, data + size);
-      out[name] = (method === 8 ? inflateRawSync(body, { maxOutputLength: 50e6 }) : body).toString('utf8');
+      out[name] = (method === 8 ? inflateRawSync(body, { maxOutputLength: maxBytes }) : body).toString('utf8');
     }
     p += 46 + nl + xl + cl;
   }
@@ -152,6 +153,42 @@ export function gtfsStops(text: string): Record<string, string> {
   }
   return out;
 }
+export interface GtfsStop { lat: number; lon: number; name: string }
+/** stops.txt with coordinates, keyed by stop_id. */
+export function gtfsStopCoords(text: string): Record<string, GtfsStop> {
+  const out: Record<string, GtfsStop> = {};
+  for (const r of csv(text)) {
+    const lat = parseFloat(r.stop_lat), lon = parseFloat(r.stop_lon);
+    if (!r.stop_id || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    out[r.stop_id] = { lat, lon, name: transitLabel(r.stop_name || '') || r.stop_name || r.stop_id };
+  }
+  return out;
+}
+/** shapes.txt → ordered [lat, lon] per shape_id. */
+export function gtfsShapes(text: string): Record<string, [number, number][]> {
+  const pts: Record<string, { seq: number; lat: number; lon: number }[]> = {};
+  for (const r of csv(text)) {
+    const lat = parseFloat(r.shape_pt_lat), lon = parseFloat(r.shape_pt_lon), seq = parseFloat(r.shape_pt_sequence);
+    if (!r.shape_id || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    (pts[r.shape_id] ??= []).push({ seq: Number.isFinite(seq) ? seq : (pts[r.shape_id]?.length ?? 0), lat, lon });
+  }
+  const out: Record<string, [number, number][]> = {};
+  for (const [id, a] of Object.entries(pts)) { a.sort((x, y) => x.seq - y.seq); out[id] = a.map((p) => [p.lat, p.lon] as [number, number]); }
+  return out;
+}
+export interface GtfsStopTime { stop: string; seq: number; arr?: number; dep?: number }
+/** stop_times.txt → ordered stops per trip_id; arr/dep as seconds after midnight (may exceed 86400 for after-midnight trips). */
+export function gtfsStopTimes(text: string): Record<string, GtfsStopTime[]> {
+  const hms = (s: string) => { const m = /^(\d+):(\d+):(\d+)$/.exec((s || '').trim()); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : undefined; };
+  const out: Record<string, GtfsStopTime[]> = {};
+  for (const r of csv(text)) {
+    if (!r.trip_id || !r.stop_id) continue;
+    (out[r.trip_id] ??= []).push({ stop: r.stop_id, seq: parseInt(r.stop_sequence, 10) || 0, arr: hms(r.arrival_time), dep: hms(r.departure_time) });
+  }
+  for (const a of Object.values(out)) a.sort((x, y) => x.seq - y.seq);
+  return out;
+}
+
 /**
  * Names from a stop directory whose ids are the ones realtime uses. WMATA's static GTFS stop_id is seven
  * digits and its realtime stop id is two to five; this is the crosswalk. Nothing is written.

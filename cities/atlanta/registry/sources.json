@@ -22,5 +22,53 @@
   },
   "limitations": "One feed for all modes; the Atlanta Streetcar may not always report a live vehicle position. Served behind an Azure gateway that answers with a 302 redirect, so the fetch must follow redirects.",
   "adapter": "server/src/adapters/transit/gtfs-rt.ts"
+ },
+ {
+  "id": "transit-marta-rail",
+  "name": "MARTA heavy rail (Red, Gold, Green, Blue)",
+  "provider": "Metropolitan Atlanta Rapid Transit Authority",
+  "category": "transit",
+  "docs": "https://www.itsmarta.com/app-developer-resources.aspx",
+  "endpoint": "https://developerservices.itsmarta.com:18096/itsmarta/railrealtimearrivals/traindata",
+  "dataType": "JSON train arrival predictions (station, line, direction, countdown); train positions are reconstructed between stations",
+  "coverage": "MARTA heavy rail, four lines",
+  "auth": "free API key (MARTA_API_KEY), registered at developerservices.itsmarta.com; may take up to 24 h to activate",
+  "pricing": "free",
+  "rateLimit": "not published; polled every 15 s",
+  "updateFrequency": "seconds",
+  "observedLatency": null,
+  "license": "MARTA developer resources, free for app developers (as reported from the provider's page; re-read the terms before going public)",
+  "class": "live",
+  "status": "integrated",
+  "tested": {
+   "at": "2026-12-13",
+   "result": "NOT YET verified against the live endpoint — awaiting key activation. Geometry (station graphs, line shapes, nominal speeds) built and validated against the static GTFS. Response field names coded to MARTA's documented GetRealtimeArrivals schema, read case-insensitively."
+  },
+  "limitations": "Arrival predictions, not GPS — positions are inferred, so a train is placed on the right segment at roughly the right spot, not exactly. Rendered on a 90 s playback delay (interpolated, never extrapolated). A train whose data drops out is held at the last station it reached for up to 5 min. Dormant and silent until the key is present and valid.",
+  "adapter": "cities/atlanta/adapters/transit/marta-rail.ts"
+ },
+ {
+  "id": "transit-marta-streetcar",
+  "name": "Atlanta Streetcar (scheduled)",
+  "provider": "Metropolitan Atlanta Rapid Transit Authority",
+  "category": "transit",
+  "docs": "https://www.itsmarta.com/app-developer-resources.aspx",
+  "endpoint": "https://www.itsmarta.com/google_transit_feed/google_transit.zip",
+  "dataType": "Static GTFS timetable; positions interpolated along the shape from scheduled stop times",
+  "coverage": "Atlanta Streetcar loop (ATLSC)",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "the static GTFS zip is fetched once and cached ~12 h",
+  "updateFrequency": "scheduled",
+  "observedLatency": null,
+  "license": "OpenStreetMap-independent; MARTA static GTFS, free for app developers (as reported; re-read before going public)",
+  "class": "scheduled",
+  "status": "integrated",
+  "tested": {
+   "at": "2026-12-13",
+   "result": "Static GTFS parsed and the schedule simulator validated against the real feed (ATLSC trips, shapes and stop times resolve)."
+  },
+  "limitations": "Representative, not live: vehicles are placed from the published timetable (basis 'scheduled'), with no confirmation a given run is actually operating. MARTA publishes no realtime streetcar positions.",
+  "adapter": "cities/atlanta/adapters/transit/marta-streetcar.ts"
  }
 ]
