@@ -629,23 +629,29 @@ def building_tile(tx, ty):
         osm_nm, osm_ty, osm_h, osm_fl = osm_facts(g)
         nm = name or osm_nm or ''
         bcls = cls or osm_ty or ''
-        h = float(hgt) if (hgt and hgt > 2) else osm_h
-        floors = fl or osm_fl
-        if h is None and LIDAR_HEIGHTS and Hw is not None: h = lidar_height(g)
-        if h is None and floors: h = float(floors) * 3.2 + 1.2
         hood = hood_at(x, n)
-        if h is None: h = landmark_height(nm)
-        if h is None:
-            if re.search(r'windmill|lighthouse', nm, re.I): h = 21.0
-            elif re.search(r'cathedral|church|abbey', nm + ' ' + bcls, re.I): h = 19.0
-            elif re.search(r'castle', nm + ' ' + bcls, re.I): h = 16.0
-            elif bcls in ('hospital', 'university', 'college', 'hotel'): h = 14.0
-            elif bcls in ('industrial', 'warehouse', 'retail', 'supermarket', 'commercial'): h = 7.5 if BAREA[k] < 1200 else 9.5
-            elif hood in TOWNS and BAREA[k] > 260: h = 9.8
-            elif BAREA[k] < 45: h = 3.4
-            elif BAREA[k] < 240: h = 6.8 + rnd01(x, n) * 2.2
-            else: h = 8.0
-        h = float(np.clip(h, 2.6, 120)); r = rnd01(x, n)
+        forced = landmark_height(nm)  # an explicit landmark height wins over the map and bypasses the 120 m cap
+        if forced is not None:
+            h = float(np.clip(forced, 2.6, 600))
+        else:
+            h = float(hgt) if (hgt and hgt > 2) else osm_h
+            floors = fl or osm_fl
+            if h is None and LIDAR_HEIGHTS and Hw is not None: h = lidar_height(g)
+            if h is None and floors: h = float(floors) * 3.2 + 1.2
+            if h is not None:
+                h = float(np.clip(h, 2.6, 500))  # a real source height (Overture/OSM/LiDAR/floors): a sanity ceiling only, not the 120 m cap
+            else:
+                if re.search(r'windmill|lighthouse', nm, re.I): h = 21.0
+                elif re.search(r'cathedral|church|abbey', nm + ' ' + bcls, re.I): h = 19.0
+                elif re.search(r'castle', nm + ' ' + bcls, re.I): h = 16.0
+                elif bcls in ('hospital', 'university', 'college', 'hotel'): h = 14.0
+                elif bcls in ('industrial', 'warehouse', 'retail', 'supermarket', 'commercial'): h = 7.5 if BAREA[k] < 1200 else 9.5
+                elif hood in TOWNS and BAREA[k] > 260: h = 9.8
+                elif BAREA[k] < 45: h = 3.4
+                elif BAREA[k] < 240: h = 6.8 + rnd01(x, n) * 2.2
+                else: h = 8.0
+                h = float(np.clip(h, 2.6, 120))  # only an estimated height keeps the 120 m cap
+        r = rnd01(x, n)
         lm = landmark(nm)
         for p in polys(g):
             c = shapely.get_coordinates(p); z0 = float(height(c[:, 0], c[:, 1]).min()); area = p.area
