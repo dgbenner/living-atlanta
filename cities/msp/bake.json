@@ -1,4 +1,10 @@
 {
   "osm": "https://download.geofabrik.de/north-america/us/minnesota-latest.osm.pbf",
-  "gtfs": []
+  "gtfs": ["https://svc.metrotransit.org/mtgtfs/gtfs.zip"],
+  "landmarks": [
+    ["^IDS Center$", "glass", 0, 241],
+    ["^Capella Tower$", "glass", 0, 237],
+    ["^Wells Fargo Center$", "glass", 0, 236],
+    ["^(Landmark Tower|Wells Fargo Place)$", "glass", 0, 155]
+  ]
 }

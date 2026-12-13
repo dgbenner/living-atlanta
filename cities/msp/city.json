@@ -35,6 +35,14 @@
     "climate": "MSPthr 9",
     "airnow": ["Twin Cities", "MN"]
   },
+  "transit": [
+    {
+      "id": "metrotransit",
+      "name": "Metro Transit",
+      "vehicles": "https://svc.metrotransit.org/mtgtfs/vehiclepositions.pb",
+      "gtfs": "https://svc.metrotransit.org/mtgtfs/gtfs.zip"
+    }
+  ],
   "view": {
     "open": { "x": -6707, "z": -1978, "dist": 6000, "az": 45, "tilt": 28 },
     "openPhone": { "x": -6707, "z": -1978, "dist": 9000, "az": 45, "tilt": 28 }
