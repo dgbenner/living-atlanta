@@ -1,0 +1,82 @@
+{
+  "v": 1,
+  "id": "msp",
+  "name": "Minneapolis–St. Paul",
+  "title": "Living Minneapolis–St. Paul",
+  "region": "Minneapolis–St. Paul",
+  "description": "A miniature Minneapolis–St. Paul that runs on the real city's data.",
+  "tz": "America/Chicago",
+  "center": { "lat": 44.96, "lon": -93.18 },
+  "bounds": { "south": 44.7981, "west": -93.4085, "north": 45.1219, "east": -92.9515 },
+  "air": { "lat": 44.88, "lon": -93.22, "nm": 40 },
+  "airport": {
+    "icao": "KMSP",
+    "iata": "MSP",
+    "name": "Minneapolis–Saint Paul International",
+    "lat": 44.8801,
+    "lon": -93.2217,
+    "groundM": 256,
+    "geoidM": -27,
+    "runways": [
+      ["04", 44.87229919433594, -93.23829650878906, "22", 44.89360046386719, -93.20829772949219],
+      ["12L", 44.89289856, -93.22100067, "30R", 44.88130188, -93.19400024],
+      ["12R", 44.88779830932617, -93.23410034179688, "30L", 44.87350082397461, -93.20120239257812],
+      ["17", 44.88779830932617, -93.24220275878906, "35", 44.8661994934082, -93.23660278320312]
+    ]
+  },
+  "areas": {
+    "states": ["MN"],
+    "counties": [
+      { "fips": "027053", "name": "Hennepin", "state": "Minnesota" },
+      { "fips": "027123", "name": "Ramsey", "state": "Minnesota" },
+      { "fips": "027037", "name": "Dakota", "state": "Minnesota" },
+      { "fips": "027003", "name": "Anoka", "state": "Minnesota" }
+    ],
+    "climate": "MSPthr 9",
+    "airnow": ["Twin Cities", "MN"]
+  },
+  "view": {
+    "open": { "x": -6707, "z": -1978, "dist": 6000, "az": 45, "tilt": 28 },
+    "openPhone": { "x": -6707, "z": -1978, "dist": 9000, "az": 45, "tilt": 28 }
+  },
+  "places": [
+    ["Downtown Minneapolis", { "x": -6707, "z": -1978, "dist": 5500, "az": 45, "tilt": 28 }],
+    ["Downtown St. Paul", { "x": 6864, "z": 1556, "dist": 5000, "az": 45, "tilt": 28 }],
+    ["Stone Arch Bridge & Mill District", { "x": -6044, "z": -2223, "dist": 3200, "az": 45, "tilt": 30 }],
+    ["Minnehaha Falls", { "x": -2454, "z": 4968, "dist": 2800, "az": 45, "tilt": 30 }],
+    ["Lake Harriet & Bde Maka Ska", { "x": -10099, "z": 3334, "dist": 5200, "az": 45, "tilt": 30 }],
+    ["University of Minnesota", { "x": -3764, "z": -1556, "dist": 4000, "az": 45, "tilt": 30 }],
+    ["State Capitol", { "x": 6139, "z": 522, "dist": 3200, "az": 45, "tilt": 30 }],
+    ["Cathedral of St. Paul", { "x": 5586, "z": 1522, "dist": 2600, "az": 45, "tilt": 30 }],
+    ["Summit Avenue", { "x": 3472, "z": 2223, "dist": 4200, "az": 45, "tilt": 30 }],
+    ["MSP Airport", { "x": -3290, "z": 8668, "dist": 7000, "az": 45, "tilt": 30 }],
+    ["Fort Snelling", { "x": -79, "z": 7479, "dist": 3400, "az": 45, "tilt": 30 }],
+    ["Whole city", { "x": 0, "z": 0, "dist": 39600, "az": 0, "tilt": 50 }]
+  ],
+  "look": {
+    "ground": {
+      "land": "#dcd7c8",
+      "park": "#98c16e",
+      "grass": "#a6cb77",
+      "wood": "#74ab54",
+      "pitch": "#8eb66d",
+      "cemetery": "#a4bd8a",
+      "golf": "#9cc078",
+      "reserve": "#90b273",
+      "scrub": "#96aa74",
+      "aerodrome": "#b2c294",
+      "apron": "#c1beb8",
+      "taxiway": "#979694",
+      "pool": "#6bbdc4",
+      "water": "#439294",
+      "sidewalk": "#d9d3c8",
+      "footpath": "#e6decf"
+    },
+    "water": ["#4b807d", "#306c6c", "#22545b"],
+    "grade": { "warm": [1.04, 1, 0.95], "sat": 1.12, "haze": 0.75 },
+    "labels": { "ink": "#2b2a24", "halo": "#fdf6e8cc" }
+  },
+  "text": {
+    "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
+  }
+}
