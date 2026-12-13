@@ -1,0 +1,53 @@
+# Fly.io app for Living Minneapolis–St. Paul. Deploy with:  fly deploy -c fly.msp.toml
+# Scale-to-zero: suspend when idle (sub-second warm resume), start on request, keep none running.
+app = 'living-msp'
+primary_region = 'iad'
+
+[build]
+  dockerfile = 'Dockerfile'
+  [build.args]
+    CITY = 'msp'
+
+[env]
+  CITY = 'msp'
+  NODE_ENV = 'production'
+  PORT = '8787'
+  HOST = '0.0.0.0'
+  DATA_DIR = '/data'
+  TILES_DIR = '/data/public'
+  TRUST_PROXY = 'proxy'
+
+[deploy]
+  strategy = 'rolling'
+
+[mounts]
+  source = 'living_msp_data'
+  destination = '/data'
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = 'suspend'
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = 'requests'
+    soft_limit = 200
+    hard_limit = 400
+
+  [http_service.http_options]
+    idle_timeout = 600
+    response_timeout = 600
+
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '90s'
+    method = 'GET'
+    path = '/healthz'
+
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1
