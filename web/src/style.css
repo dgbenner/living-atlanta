@@ -91,3 +91,13 @@ input[type=search]{width:100%;padding:8px 0;border-bottom:1px solid var(--line);
 .card.sc{bottom:30px;width:min(440px,calc(100vw - 32px));padding:0 20px 14px;overflow:hidden}.card.sc h2{font:600 19px/1.25 var(--ui);margin:2px 0 6px}.card.sc p{margin:0;color:var(--dim);line-height:1.45}.card.sc .sc-n{margin-top:15px;font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}.card.sc .acts{display:flex;gap:6px;align-items:center;margin-top:12px}.card.sc .sc-end{margin-left:auto;color:var(--dim)}
 .sc-bar{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--acc);transform-origin:left;animation:scbar var(--d) linear both}.card.sc.paused .sc-bar{animation-play-state:paused}@keyframes scbar{from{transform:scaleX(0)}}
 .touring .feedbox{opacity:0;pointer-events:none}
+
+/* toolbar icon labels (desktop only; hidden on phone widths) */
+.ibl{display:none}
+@media(min-width:761px){
+  .ib{width:auto;height:auto;min-width:48px;padding:4px 7px 3px;gap:3px}
+  .ibl{display:block;font:600 8.5px/1 var(--ui);letter-spacing:.02em;text-transform:uppercase;color:var(--dim)}
+  .ib:hover .ibl{color:var(--ink)}
+  .ib.on .ibl{color:var(--acc)}
+  .tip{top:calc(100% + 3px)}
+}
