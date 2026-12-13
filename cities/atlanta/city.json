@@ -63,25 +63,26 @@
   ],
   "look": {
     "ground": {
-      "land": "#d3ccb9",
-      "park": "#8fbc62",
-      "grass": "#9dc66a",
-      "wood": "#6da14f",
-      "pitch": "#86b062",
-      "cemetery": "#9bb67e",
-      "golf": "#93ba6c",
-      "reserve": "#88ac68",
-      "scrub": "#8ea46a",
-      "aerodrome": "#a9bb88",
-      "apron": "#b7b4ad",
-      "taxiway": "#8f8e8b",
-      "pool": "#5fb8bf",
-      "water": "#3f8a8c",
-      "sidewalk": "#cfc8ba",
-      "footpath": "#ddd3bf"
+      "land": "#dcd7c8",
+      "park": "#98c16e",
+      "grass": "#a6cb77",
+      "wood": "#74ab54",
+      "pitch": "#8eb66d",
+      "cemetery": "#a4bd8a",
+      "golf": "#9cc078",
+      "reserve": "#90b273",
+      "scrub": "#96aa74",
+      "aerodrome": "#b2c294",
+      "apron": "#c1beb8",
+      "taxiway": "#979694",
+      "pool": "#6bbdc4",
+      "water": "#439294",
+      "sidewalk": "#d9d3c8",
+      "footpath": "#e6decf"
     },
     "water": ["#4b807d", "#306c6c", "#22545b"],
-    "grade": { "warm": [1.04, 1, 0.95], "sat": 1.12, "haze": 0.75 }
+    "grade": { "warm": [1.04, 1, 0.95], "sat": 1.12, "haze": 0.75 },
+    "labels": { "ink": "#2b2a24", "halo": "#fdf6e8cc" }
   },
   "text": {
     "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
