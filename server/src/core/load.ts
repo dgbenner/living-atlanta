@@ -9,8 +9,9 @@ import type { Rule } from '../intel/engine.ts';
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 /** The folder that holds everything about the place being shown: cities/<CITY>/ */
 export const CITY_DIR = join(ROOT, 'cities', cityId());
-/** Where the baked tiles are: web/public/city, or the city/ folder under TILES_DIR. Read after the .env file is loaded. */
-export const tilesDir = () => join(process.env.TILES_DIR ? resolve(ROOT, process.env.TILES_DIR) : join(ROOT, 'web/public'), 'city');
+/** Where the baked tiles are: the city/ folder under TILES_DIR, or web/public/<city>/city by default (per city, so
+ *  cities do not clobber each other). Read after the .env file is loaded. */
+export const tilesDir = () => join(process.env.TILES_DIR ? resolve(ROOT, process.env.TILES_DIR) : join(ROOT, 'web/public', cityId()), 'city');
 /** Tiles record the place they were baked for; ones baked before that was recorded are Boston's. */
 export function tilesCity(): string | undefined { try { return JSON.parse(readFileSync(join(tilesDir(), 'meta.json'), 'utf8')).city ?? 'boston'; } catch { return undefined; } }
 /** Feeds that work anywhere live with the engine; a city's own live in its folder. */
