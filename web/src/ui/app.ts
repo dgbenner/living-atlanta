@@ -13,7 +13,7 @@ import { frameActivity, onCity, type Pose } from '../engine/camera.ts';
 import { DisplayOptions } from './options.ts';
 import { isPhone } from '../engine/device.ts';
 import { CITY, ENGINE } from '../../../shared/city.ts';
-import { CITIES } from '../../../shared/cities.ts';
+import { CITIES, HOME } from '../../../shared/cities.ts';
 import { airportScore, gaugeScore, landmarkScore, layerScore, listedAirports, presentName, scoreName, scoreText } from './search.ts';
 import { landmarkSearchAliases } from '../engine/landmarks.ts';
 import { recordOf, type BuildingRecord, type RecordsMeta } from '../live/records.ts';
@@ -348,7 +348,8 @@ export class App {
       h('ul', { class: 'cities' }, ...CITIES.map((c) => h('li', {}, c.id === CITY.id
         ? h('span', { class: 'on' }, c.name, h('em', {}, 'you are here'))
         : h('a', { href: c.url }, c.name)))),
-      h('p', { class: 'quiet' }, 'Each is its own live map.'));
+      h('p', { class: 'quiet' }, 'Each is its own live map.'),
+      h('p', { class: 'credits' }, h('a', { class: 'lk', href: HOME }, 'All cities')));
   }
   /** Who made this city's site, what it is built on and part of, and where the code is. The engine's own credit stays unless the city file says "credit": false. */
   private made(): Node[] {
