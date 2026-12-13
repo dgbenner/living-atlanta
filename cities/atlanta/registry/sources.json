@@ -44,7 +44,7 @@
    "at": "2026-12-13",
    "result": "NOT YET verified against the live endpoint — awaiting key activation. Geometry (station graphs, line shapes, nominal speeds) built and validated against the static GTFS. Response field names coded to MARTA's documented GetRealtimeArrivals schema, read case-insensitively."
   },
-  "limitations": "Arrival predictions, not GPS — positions are inferred, so a train is placed on the right segment at roughly the right spot, not exactly. Rendered on a 90 s playback delay (interpolated, never extrapolated). A train whose data drops out is held at the last station it reached for up to 5 min. Dormant and silent until the key is present and valid.",
+  "limitations": "Arrival predictions, not GPS — positions are inferred, so a train is placed on the right segment at roughly the right spot, not exactly. Rendered on a 90 s playback delay (interpolated, never extrapolated). A train whose data drops out is held at the last station it reached for up to 5 min. When the live feed as a whole is unavailable (no key, timeout or error) the adapter falls back to animating trains from the static timetable (basis 'scheduled'), switching back to live automatically when data returns. NB: the :18096 endpoint was unreachable from the dev machine during setup, so live mode is unverified and the timetable fallback is what runs there.",
   "adapter": "cities/atlanta/adapters/transit/marta-rail.ts"
  },
  {

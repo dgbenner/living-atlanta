@@ -3,6 +3,7 @@
 // (the Atlanta Streetcar, animated from the timetable). Nothing here is written to disk.
 import { csv, distM, bearing, localDate, localOffsetMs, type AdapterContext } from '../../../../server/src/core/adapter.ts';
 import { unzip, gtfsShapes, gtfsStopCoords } from '../../../../server/src/adapters/transit/_gtfs.ts';
+import type { EntityKind } from '../../../../shared/model.ts';
 
 export const GTFS_URL = 'https://www.itsmarta.com/google_transit_feed/google_transit.zip';
 /** MARTA heavy-rail lines, by GTFS route_short_name. */
@@ -17,13 +18,14 @@ export interface RailLine {
   byName: Map<string, number>; // normalised station name -> distance along the line
 }
 export interface SchedTrip {
-  tripId: string; routeId: string; short: string; color: string; service: string; headsign?: string;
+  tripId: string; routeId: string; short: string; color: string; kind: EntityKind; service: string; headsign?: string;
   poly: [number, number][]; cum: number[]; stops: { dist: number; dep: number }[]; // dep: seconds after midnight
 }
 export interface Geo {
   rail: Map<string, RailLine>;      // key `${short}|${compass}`
   railList: RailLine[];
-  streetcar: SchedTrip[];
+  streetcar: SchedTrip[];           // Atlanta Streetcar, always animated from the timetable
+  railSched: SchedTrip[];           // every heavy-rail trip, used as the fallback when the live feed is down
   services: { cal: Record<string, { days: boolean[]; start: string; end: string }>; exc: Record<string, Record<string, number>> };
 }
 
@@ -83,6 +85,25 @@ export function cityNowSeconds(now = Date.now()): number {
 }
 export function cityDateCompact(now = Date.now()): string {
   return localDate(now).replace(/-/g, '');
+}
+
+/** Tolerance (seconds) before a trip's first stop / after its last, during which it is still "running". */
+export const SCHED_LAYOVER_S = 90;
+/** Timetable placement: every scheduled trip running right now, interpolated along its shape between stops. */
+export function scheduledNow(trips: SchedTrip[], running: Set<string>, secs: number): { trip: SchedTrip; lat: number; lon: number; heading: number; speed: number }[] {
+  const out: { trip: SchedTrip; lat: number; lon: number; heading: number; speed: number }[] = [];
+  for (const trip of trips) {
+    if (!running.has(trip.service)) continue;
+    const first = trip.stops[0], last = trip.stops[trip.stops.length - 1];
+    if (secs < first.dep - SCHED_LAYOVER_S || secs > last.dep + SCHED_LAYOVER_S) continue;
+    let i = 1; while (i < trip.stops.length - 1 && trip.stops[i].dep < secs) i++;
+    const a = trip.stops[i - 1], b = trip.stops[i];
+    const f = b.dep > a.dep ? Math.max(0, Math.min(1, (secs - a.dep) / (b.dep - a.dep))) : 0;
+    const p = at(trip.poly, trip.cum, a.dist + (b.dist - a.dist) * f);
+    const span = last.dep - first.dep, speed = span > 0 ? trip.cum[trip.cum.length - 1] / span : 8;
+    out.push({ trip, lat: p.lat, lon: p.lon, heading: p.heading, speed });
+  }
+  return out;
 }
 
 // ---- build (cached) ----
@@ -152,16 +173,20 @@ export async function loadMarta(ctx: AdapterContext): Promise<Geo> {
     }
   }
 
-  // streetcar: every ATLSC trip kept as a scheduled run
-  const streetcar: SchedTrip[] = [];
-  const scRoutes = Object.keys(routes).filter((id) => routes[id].short === STREETCAR);
+  // scheduled runs: the streetcar (always) and every heavy-rail trip (the rail fallback). cum is memoised per shape.
+  const cumCache = new Map<string, number[]>();
+  const cumOf = (shape: string, poly: [number, number][]) => { let c = cumCache.get(shape); if (!c) { c = cumulative(poly); cumCache.set(shape, c); } return c; };
+  const buildSched = (t: typeof trips[number], short: string, kind: EntityKind): SchedTrip | null => {
+    const poly = shapes[t.shape], st = stopTimes[t.id]; if (!poly || !st) return null;
+    const cum = cumOf(t.shape, poly);
+    const stopsArr = st.filter((s) => stops[s.stop] && s.dep != null).map((s) => ({ dist: projectDist(poly, cum, stops[s.stop].lat, stops[s.stop].lon), dep: s.dep! }));
+    if (stopsArr.length < 2) return null;
+    return { tripId: t.id, routeId: t.route, short, kind, color: routes[t.route].color, service: t.service, headsign: t.headsign, poly, cum, stops: stopsArr };
+  };
+  const streetcar: SchedTrip[] = [], railSched: SchedTrip[] = [];
   for (const t of trips) {
-    if (!scRoutes.includes(t.route) || !shapes[t.shape] || !stopTimes[t.id]) continue;
-    const poly = shapes[t.shape], cum = cumulative(poly);
-    const stopsArr = stopTimes[t.id].filter((s) => stops[s.stop] && s.dep != null)
-      .map((s) => ({ dist: projectDist(poly, cum, stops[s.stop].lat, stops[s.stop].lon), dep: s.dep! }));
-    if (stopsArr.length < 2) continue;
-    streetcar.push({ tripId: t.id, routeId: t.route, short: STREETCAR, color: routes[t.route].color, service: t.service, headsign: t.headsign, poly, cum, stops: stopsArr });
+    if (scRouteIds.has(t.route)) { const s = buildSched(t, STREETCAR, 'lightrail'); if (s) streetcar.push(s); }
+    else if (railRouteIds.has(t.route)) { const s = buildSched(t, routes[t.route].short, 'subway'); if (s) railSched.push(s); }
   }
 
   // calendar
@@ -170,7 +195,7 @@ export async function loadMarta(ctx: AdapterContext): Promise<Geo> {
   const exc: Geo['services']['exc'] = {};
   for (const r of csv(f['calendar_dates.txt'] ?? '')) (exc[r.service_id] ??= {})[r.date] = +r.exception_type;
 
-  const geo: Geo = { rail, railList, streetcar, services: { cal, exc } };
+  const geo: Geo = { rail, railList, streetcar, railSched, services: { cal, exc } };
   CACHE = { t: Date.now(), geo };
   return geo;
 }
