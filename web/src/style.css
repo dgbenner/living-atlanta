@@ -92,6 +92,11 @@ input[type=search]{width:100%;padding:8px 0;border-bottom:1px solid var(--line);
 .sc-bar{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--acc);transform-origin:left;animation:scbar var(--d) linear both}.card.sc.paused .sc-bar{animation-play-state:paused}@keyframes scbar{from{transform:scaleX(0)}}
 .touring .feedbox{opacity:0;pointer-events:none}
 
+/* per-city map-label colours (city.json look.labels): dark ink + light halo on pale ground. Water labels keep their own colour. */
+.city-labels .lb:not(.water){color:var(--label-ink,#fffdf6);text-shadow:0 0 3px var(--label-halo,#1a1c1e),0 0 7px var(--label-halo,#1a1c1e),0 1px 2px var(--label-halo,#1a1c1e)}
+.city-labels .lb.sub{color:color-mix(in srgb,var(--label-ink,#fffdf6),transparent 16%)}
+.city-labels .lb.st{color:color-mix(in srgb,var(--label-ink,#fffdf6),transparent 30%)}
+
 /* toolbar icon labels (desktop only; hidden on phone widths) */
 .ibl{display:none}
 @media(min-width:761px){

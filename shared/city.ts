@@ -158,6 +158,8 @@ export interface City {
     water?: [shallow: string, open: string, deep: string];
     /** the colour grade: `warm` is the daylight tint (red, green, blue gains), `sat` scales saturation, `haze` scales distance fog */
     grade?: { warm?: [number, number, number]; sat?: number; haze?: number };
+    /** map-label colours for this city: `ink` the text, `halo` the outline (both #rrggbb, halo may add alpha). Left out, the engine's light labels on a dark halo. */
+    labels?: { ink: string; halo?: string };
   };
   /**
    * Where national feeds should look: alert states and counties in frame. Feeds that ask by state or county
@@ -271,6 +273,10 @@ export function check(c: any, id: string): City {
       if (g.warm !== undefined && !(Array.isArray(g.warm) && g.warm.length === 3 && g.warm.every((x: unknown) => num(x, 0.8, 1.2)))) bad('"look.grade.warm" is three gains between 0.8 and 1.2');
       if (g.sat !== undefined && !num(g.sat, 0.5, 1.5)) bad('"look.grade.sat" is between 0.5 and 1.5');
       if (g.haze !== undefined && !num(g.haze, 0.2, 2)) bad('"look.grade.haze" is between 0.2 and 2');
+    }
+    if (L.labels !== undefined) {
+      const hex8 = (v: unknown) => typeof v === 'string' && /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(v);
+      if (!L.labels || typeof L.labels !== 'object' || !hex(L.labels.ink) || (L.labels.halo !== undefined && !hex8(L.labels.halo))) bad('"look.labels" needs "ink" (#rrggbb) and an optional "halo" (#rrggbb or #rrggbbaa)');
     }
   }
   if (c.transit !== undefined) {

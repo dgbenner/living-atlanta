@@ -45,7 +45,8 @@
       "pool": "#5fb8bf", "water": "#3f8a8c", "sidewalk": "#cfc8ba", "footpath": "#ddd3bf"
     },
     "water": ["#4b807d", "#306c6c", "#22545b"],
-    "grade": { "warm": [1.04, 1.0, 0.95], "sat": 1.12, "haze": 0.75 }
+    "grade": { "warm": [1.04, 1.0, 0.95], "sat": 1.12, "haze": 0.75 },
+    "labels": { "ink": "#2b2a24", "halo": "#fdf6e8cc" }
   },
   "noHistory": ["capital-bikeshare", "wmata-rail", "wmata-bus", "transit-art", "transit-ffx", "transit-metrobus"],
   "transit": [
