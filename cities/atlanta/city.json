@@ -85,6 +85,7 @@
     "labels": { "ink": "#2b2a24", "halo": "#fdf6e8cc" }
   },
   "text": {
+    "layers": { "rail": "MARTA", "bus": "Buses" },
     "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
   }
 }
