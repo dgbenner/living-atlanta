@@ -1,5 +1,7 @@
 # Living DC
 
+> **This fork runs Living Minneapolis–St. Paul and Living Atlanta.** New here, or trying to understand what the thing is and what every control does? Start with **[GUIDE.md](GUIDE.md)** — the orientation doc. The rest of this README is the upstream engine's.
+
 **Live at [https://living-dc.fly.dev](https://living-dc.fly.dev)**
 
 Not affiliated with or endorsed by WMATA or the District of Columbia. Not for navigation.
