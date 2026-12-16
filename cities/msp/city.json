@@ -45,8 +45,8 @@
   ],
   "labels": { "hideName": true },
   "view": {
-    "open": { "x": -6744, "z": -1923, "dist": 5200, "az": 0, "tilt": 36 },
-    "openPhone": { "x": -6744, "z": -1923, "dist": 7500, "az": 0, "tilt": 38 }
+    "open": { "x": -3290, "z": 8879, "dist": 4600, "az": 330, "tilt": 31 },
+    "openPhone": { "x": -3290, "z": 8879, "dist": 6400, "az": 330, "tilt": 34 }
   },
   "places": [
     ["Downtown Minneapolis", { "x": -6707, "z": -1978, "dist": 5500, "az": 45, "tilt": 28 }],
