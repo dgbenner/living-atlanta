@@ -131,7 +131,7 @@ export default defineAdapter([
         const t = p.obsTime * 1000, sev = /severe|extreme/.test(uniq.join()) ? 2 : /LLWS|wind shear/.test(uniq.join()) || p.pirepType === 'Urgent PIREP' ? 1 : 0;
         const key = `${p.obsTime}:${raw.replace(/\W+/g, '').slice(0, 40)}`, fl = p.fltLvl ? ` at ${(p.fltLvl * 100).toLocaleString('en-US')} ft` : '';
         seen.set(key, {
-          id: 'pireps:' + key, kind: 'weather-alert', source: 'pireps', title: `Pilot report: ${uniq.join(', ')}${fl}`, detail: `From ${p.acType || 'an aircraft'}. ${raw}`.slice(0, 260),
+          id: 'pireps:' + key, kind: 'weather-alert', source: 'pireps', title: `Pilot Report: ${uniq.join(', ')}${fl}`, detail: `From ${p.acType || 'an aircraft'}. ${raw}`.slice(0, 260),
           lat: p.lat, lon: p.lon, t, start: t, end: t + 90 * 60e3, severity: sev as 0 | 1 | 2, basis: 'observed', expires: t + 2 * 3600e3, url: 'https://aviationweather.gov/', props: { altFt: p.fltLvl ? p.fltLvl * 100 : undefined, type: p.acType || undefined },
         });
       }

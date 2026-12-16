@@ -4,7 +4,7 @@ import { CITY } from '../../../../shared/city.ts';
 import { fromOmm, look, sgp4, subpoint, sunlit, sunVec, type Elements, type Vec } from './_orbit.ts';
 import { altaz, crossing, elongation, moon, moonEcl, planet, PLANETS, separation, sun, sunEcl, topo, T } from './_astro.ts';
 
-export const { lat: LAT, lon: LON } = CENTER, SKY = `${CITY.name} sky`;
+export const { lat: LAT, lon: LON } = CENTER, SKY = `${CITY.name} Sky`;
 const R1 = (v: number) => Math.round(v * 10) / 10;
 const COMPASS = ['north', 'north-northeast', 'northeast', 'east-northeast', 'east', 'east-southeast', 'southeast', 'south-southeast', 'south', 'south-southwest', 'southwest', 'west-southwest', 'west', 'west-northwest', 'northwest', 'north-northwest'];
 export const dir = (az: number) => COMPASS[Math.round((az % 360) / 22.5) % 16];
