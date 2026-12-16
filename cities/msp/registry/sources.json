@@ -1,26 +1,50 @@
 [
- {
-  "id": "transit-metrotransit",
-  "name": "Metro Transit light rail and buses",
-  "provider": "Metro Transit (Metropolitan Council)",
-  "category": "transit",
-  "docs": "https://svc.metrotransit.org/",
-  "endpoint": "https://svc.metrotransit.org/mtgtfs/vehiclepositions.pb",
-  "dataType": "GTFS-realtime vehicle positions",
-  "coverage": "Twin Cities metro: METRO Blue and Green light rail, local and express buses, and the BRT lines",
-  "auth": "none",
-  "pricing": "free",
-  "rateLimit": "not published; polled every 15 s",
-  "updateFrequency": "seconds",
-  "observedLatency": null,
-  "license": "Metro Transit developer resources, free for public use (as reported from the provider's page; re-read the terms before going public). Static GTFS at https://svc.metrotransit.org/mtgtfs/gtfs.zip.",
-  "class": "live",
-  "status": "integrated",
-  "tested": {
-   "at": "2026-12-13",
-   "result": "HTTP 200, 54 kB of GTFS-realtime protobuf (v2.0); 629 vehicles decoded — 575 bus and 54 light rail (Blue/Green). Static GTFS 15 MB: Blue Line, Green Line, Airport Shuttle and 123 bus/BRT routes."
+  {
+    "id": "transit-metrotransit",
+    "name": "Metro Transit light rail and buses",
+    "provider": "Metro Transit (Metropolitan Council)",
+    "category": "transit",
+    "docs": "https://svc.metrotransit.org/",
+    "endpoint": "https://svc.metrotransit.org/mtgtfs/vehiclepositions.pb",
+    "dataType": "GTFS-realtime vehicle positions",
+    "coverage": "Twin Cities metro: METRO Blue and Green light rail, local and express buses, and the BRT lines",
+    "auth": "none",
+    "pricing": "free",
+    "rateLimit": "not published; polled every 15 s",
+    "updateFrequency": "seconds",
+    "observedLatency": null,
+    "license": "Metro Transit developer resources, free for public use (as reported from the provider's page; re-read the terms before going public). Static GTFS at https://svc.metrotransit.org/mtgtfs/gtfs.zip.",
+    "class": "live",
+    "status": "integrated",
+    "tested": {
+      "at": "2026-12-13",
+      "result": "HTTP 200, 54 kB of GTFS-realtime protobuf (v2.0); 629 vehicles decoded \u2014 575 bus and 54 light rail (Blue/Green). Static GTFS 15 MB: Blue Line, Green Line, Airport Shuttle and 123 bus/BRT routes."
+    },
+    "limitations": "Light rail IS in the realtime feed (no timetable fallback needed). Northstar commuter rail is not in this GTFS, so it is neither drawn nor animated. BRT lines (A/C/D/Orange) are route_type bus.",
+    "adapter": "server/src/adapters/transit/gtfs-rt.ts"
   },
-  "limitations": "Light rail IS in the realtime feed (no timetable fallback needed). Northstar commuter rail is not in this GTFS, so it is neither drawn nor animated. BRT lines (A/C/D/Orange) are route_type bus.",
-  "adapter": "server/src/adapters/transit/gtfs-rt.ts"
- }
+  {
+    "id": "mndot511",
+    "name": "MnDOT 511 incidents and road conditions",
+    "provider": "Minnesota DOT (511mn.org) via Castle Rock CARS",
+    "category": "traffic",
+    "docs": "https://511mn.org/",
+    "endpoint": "https://mn.carsprogram.org/carsapi_v1/api/events",
+    "dataType": "JSON (CARS events; GeoJSON geometry)",
+    "coverage": "Statewide feed, filtered to the Twin Cities metro bounds",
+    "auth": "none",
+    "pricing": "free",
+    "rateLimit": "not published; polled every 90 s",
+    "updateFrequency": "~1 min",
+    "observedLatency": null,
+    "license": "Public-agency data via the CARS public feed; the companion WZDx work-zone feed is CC0 public domain. Attribute MnDOT 511 / 511mn.org; re-read the terms before going public.",
+    "class": "live",
+    "status": "integrated",
+    "tested": {
+      "at": "2026-12-16",
+      "result": "HTTP 200, no key, ~834 statewide events. Categories: mdss-conditions (winter surface), incident/crash, closure, roadwork, obstruction, restriction, pavement-condition. Geometry Point + LineString. Metro-filtered to a few dozen at a time."
+    },
+    "limitations": "update-expiry-time is often a far-future placeholder, so TTL is set from poll time (2 h, re-emitted each poll). Statewide winter conditions dominate; most are outside the metro.",
+    "adapter": "cities/msp/adapters/roads/mndot511.ts"
+  }
 ]
