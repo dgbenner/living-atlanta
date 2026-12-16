@@ -94,6 +94,8 @@ export interface City {
     water?: [string, number, number, number][];
     /** squares worth a label, as a regular expression on the name */
     squares?: string;
+    /** hide the city-name label at the centre — e.g. a metro whose centre falls between two downtowns */
+    hideName?: boolean;
   };
   text?: {
     /** what the picture shown with a shared link (static/media/social.jpg, 1200 by 630) is of */
