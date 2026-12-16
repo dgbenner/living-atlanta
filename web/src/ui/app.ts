@@ -40,7 +40,7 @@ export class App {
     this.opts = new DisplayOptions(en, this.panel);
     const btn = (id: string, icon: string, label: string, shortcut = '', fn?: () => void) => h('button', { class: 'ib', id: 'b-' + id, 'aria-label': shortcut ? `${label} (${shortcut})` : label, ...(shortcut ? { 'aria-keyshortcuts': shortcut } : {}), onclick: fn ?? (() => this.toggle(id)) }, svg(icon), h('span', { class: 'ibl', 'aria-hidden': 'true' }, id.charAt(0).toUpperCase() + id.slice(1)), h('span', { class: 'tip', role: 'tooltip' }, label, shortcut ? h('kbd', {}, shortcut) : null));
     this.root.append(h('header', { class: 'mast' }, h('h1', {}, CITY.title), CITY.by ? h('p', { class: 'by' }, 'by ', CITY.by.url ? this.a(CITY.by.name, CITY.by.url) : CITY.by.name) : null, h('p', {}, this.clockEl, this.dateEl), h('p', {}, this.wxEl), this.sumEl),
-      h('nav', { class: 'rail', 'aria-label': 'Tools' }, CITY.showcase ? h('button', { class: 'tourb', id: 'b-tour', 'aria-label': 'Take the tour', onclick: () => this.onTour?.() }, svg(I.tour, 14), h('span', {}, 'Tour')) : null, btn('home', I.home, 'Home', 'R', () => this.goHome()), btn('search', I.search, 'Search', '/'), btn('layers', I.layers, 'Layers', 'L'), btn('places', I.places, 'Places & saved views', 'P'), btn('time', I.moon, 'Time of day & playback', 'T'), btn('ambient', I.film, 'Ambient mode', 'M', () => this.setAmbient(!this.ambient)), btn('settings', I.cog, 'Settings'), btn('about', I.info, 'About', '?'), CITIES.length > 1 ? btn('cities', I.cities, 'Other cities', 'C') : null),
+      h('nav', { class: 'rail', 'aria-label': 'Tools' }, CITY.showcase ? h('button', { class: 'tourb', id: 'b-tour', 'aria-label': 'Take the tour', onclick: () => this.onTour?.() }, svg(I.tour, 14), h('span', {}, 'Tour')) : btn('tour', I.tour, 'Tour', '', () => this.toggleTour()), btn('home', I.home, 'Home', 'R', () => this.goHome()), btn('search', I.search, 'Search', '/'), btn('layers', I.layers, 'Layers', 'L'), btn('places', I.places, 'Places & saved views', 'P'), btn('time', I.moon, 'Time of day & playback', 'T'), btn('ambient', I.film, 'Ambient mode', 'M', () => this.setAmbient(!this.ambient)), btn('settings', I.cog, 'Settings'), btn('about', I.info, 'About', '?'), CITIES.length > 1 ? btn('cities', I.cities, 'Other cities', 'C') : null),
       h('section', { class: 'feedbox', 'aria-label': 'City activity' }, h('button', { class: 'feedhead', 'aria-expanded': String(this.feedOpen), onclick: (e: Event) => { this.feedOpen = !this.feedOpen; put('feed', this.feedOpen); (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(this.feedOpen)); this.feedEl.hidden = !this.feedOpen; } }, 'City activity', h('i')), this.feedEl), this.drawer, this.panel, this.bar, this.status, this.nocEl, this.tickEl, this.toast);
     this.feedEl.hidden = !this.feedOpen;
     this.feedEl.addEventListener('pointerdown', (e) => {
@@ -59,13 +59,13 @@ export class App {
     }, true);
     live.onObs.push(() => { this.renderFeed(); const n = Date.now(); if (n - this.nocT > 2000) { this.nocT = n; this.renderLegend(); this.renderTicker(); } }); live.onEvents.push((a, snap) => { this.renderFeed(); this.renderLegend(); this.renderTicker(); if (!snap && this.notify) this.pushNotes(a); if (this.open === 'layers') this.renderLayers(); }); live.onState.push(() => { this.renderStatus(); this.renderLegend(); }); setInterval(() => { this.renderStatus(); this.renderLegend(); this.renderTicker(); this.renderFeed(); if (this.open === 'sources' || this.open === 'places') return; }, 15000); setInterval(() => this.renderMast(), 1000); clock.onChange.push(() => { this.renderMast(); this.renderBar(); if (this.open === 'time') this.renderTime(); }); live.onEnv.push(() => this.renderMast());
     en.rig.onFollowLost = () => this.refreshPanel(true); addEventListener('keydown', (e) => this.key(e)); let idle: any; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); if (this.ambient) idle = setTimeout(() => document.body.classList.add('idle'), 3500); }; addEventListener('pointermove', wake); addEventListener('keydown', wake); addEventListener('pointerdown', wake);
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && this.ambient) this.setAmbient(false); }); en.rig.onUser = () => { if (this.ambient) this.cineHold = performance.now() + 25000; }; addEventListener('offline', () => { this.online = false; this.renderStatus(); if (this.open === 'sources') void this.renderSources(); }); addEventListener('online', () => { this.online = true; this.renderStatus(); if (this.open === 'sources') void this.renderSources(); }); this.renderMast(); this.renderBar(); this.renderStatus(); this.renderLegend(); this.renderTicker();
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && this.ambient) this.setAmbient(false); }); en.rig.onUser = () => { if (this.ambient) this.cineHold = performance.now() + 25000; if (this.tourOn) this.tourNext = performance.now() + 18000; }; addEventListener('offline', () => { this.online = false; this.renderStatus(); if (this.open === 'sources') void this.renderSources(); }); addEventListener('online', () => { this.online = true; this.renderStatus(); if (this.open === 'sources') void this.renderSources(); }); this.renderMast(); this.renderBar(); this.renderStatus(); this.renderLegend(); this.renderTicker();
   }
   private cineHold = 0; private opts: DisplayOptions; onTour: (() => void) | null = null;
   say(s: string) { this.toast.textContent = s; this.toast.classList.add('on'); clearTimeout((this.toast as any).t); (this.toast as any).t = setTimeout(() => this.toast.classList.remove('on'), 2800); }
   /** The view the city opens on. Home, R and 0 all come back here. */
   goHome() { this.riding = null; const opening = isPhone() ? CITY.view.openPhone ?? CITY.view.open : CITY.view.open; this.en.rig.flyTo(opening, 1.3); }
-  private key(e: KeyboardEvent) { if ((e.target as HTMLElement).closest('input,textarea')) { if (e.key === 'Escape') this.close(); return; } if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape' && this.opts.back()) return; const k = e.key.toLowerCase(); if (k === '/') { e.preventDefault(); this.toggle('search'); } else if (k === '?') this.toggle('about'); else if (k === 'l') this.toggle('layers'); else if (k === 'p') this.toggle('places'); else if (k === 't') this.toggle('time'); else if (k === 'm') this.setAmbient(!this.ambient); else if (k === 'c' && CITIES.length > 1) this.toggle('cities'); else if (k === 'h') document.body.classList.toggle('bare'); else if (k === 'u') this.underground(!this.fleet.xray); else if (k === 'n') this.en.rig.flyTo({ az: 0 }, 0.8); else if (!e.repeat && (e.key === 'Home' || k === 'r' || k === '0')) { e.preventDefault(); this.goHome(); } else if (k === 'escape') { if (this.ambient) this.setAmbient(false); else if (this.open) this.close(); else this.select(null); } }
+  private key(e: KeyboardEvent) { if ((e.target as HTMLElement).closest('input,textarea')) { if (e.key === 'Escape') this.close(); return; } if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape' && this.opts.back()) return; const k = e.key.toLowerCase(); if (k === '/') { e.preventDefault(); this.toggle('search'); } else if (k === '?') this.toggle('about'); else if (k === 'l') this.toggle('layers'); else if (k === 'p') this.toggle('places'); else if (k === 't') this.toggle('time'); else if (k === 'm') this.setAmbient(!this.ambient); else if (k === 'c' && CITIES.length > 1) this.toggle('cities'); else if (k === 'h') document.body.classList.toggle('bare'); else if (k === 'u') this.underground(!this.fleet.xray); else if (k === 'n') this.en.rig.flyTo({ az: 0 }, 0.8); else if (!e.repeat && (e.key === 'Home' || k === 'r' || k === '0')) { e.preventDefault(); this.goHome(); } else if (k === 'escape') { if (this.tourOn) this.stopTour(); else if (this.ambient) this.setAmbient(false); else if (this.open) this.close(); else this.select(null); } }
   underground(on: boolean) { this.fleet.xray = on ? 1 : 0; this.say(on ? 'Underground view' : 'Surface view'); }
   // ------------------------------------------------------------ masthead
   private renderMast() {
@@ -156,7 +156,7 @@ export class App {
     this.refreshPanel(true);
   }
   follow() { if (this.sel?.t !== 'entity') return; const id = this.sel.id, t = this.fleet.tracks.get(id), rig = this.en.rig; if (t && !onCity(t.x, t.z)) { rig.flyTo(frameActivity(t.x, t.z, rig.goal, rig.cam.aspect || 1, 2600)); this.refreshPanel(true); return; } rig.startFollow(() => this.fleet.pos(id)); if (rig.goal.dist > 5200) rig.goal.dist = 1900; this.refreshPanel(true); }
-  tick(now: number) { if (now - this.panelT > 900) { this.panelT = now; this.refreshPanel(false); } if (this.ambient && now > this.cineHold && now > this.cineNext) this.cinematic(now); }
+  tick(now: number) { if (now - this.panelT > 900) { this.panelT = now; this.refreshPanel(false); } if (this.ambient && now > this.cineHold && now > this.cineNext) this.cinematic(now); if (this.tourOn && now > this.tourNext) this.tourStep(now); }
   private row(k: string, v: any) { return v == null || v === '' ? null : h('div', { class: 'row' }, h('dt', {}, k), h('dd', {}, v)); }
   private refreshPanel(force: boolean) {
     const s = this.sel; if (!s) return; let body: (Node | null)[] = []; if (s.t === 'entity') { const e = this.live.entities.get(s.id) ?? this.fleet.tracks.get(s.id)?.e; if (!e) { this.panel.replaceChildren(this.xbtn(), h('p', { class: 'gone' }, 'No longer reporting.')); return; } body = this.entity(e); } else if (s.t === 'event') { const e = this.live.events.get(s.id); if (!e) { this.select(null); return; } body = this.event(e); } else if (s.t === 'obs') { const o = this.live.obs.get(s.id) ?? this.clock.pastObs.find((x) => x.id === s.id); if (!o) { this.select(null); return; } body = this.obs(o); } else body = this.place(s);
@@ -422,7 +422,7 @@ export class App {
   private pushNotes(a: CityEvent[]) { if (!('Notification' in window) || Notification.permission !== 'granted') return; for (const e of a.filter((x) => x.severity >= 3 || (x.severity === 2 && ['weather-alert', 'emergency-alert', 'transit-alert', 'flood'].includes(x.kind))).slice(0, 3)) { const n = new Notification(CITY.title, { body: [e.title, e.detail?.slice(0, 140)].filter(Boolean).join(' — '), tag: e.id, icon: '/icon.svg' }); n.onclick = () => { focus(); this.select({ t: 'event', id: e.id }, true); }; } }
   // ------------------------------------------------------------ ambient
   private cineNext = 0; private cineLast = '';
-  setAmbient(on: boolean) { this.ambient = on; document.body.classList.toggle('ambient', on); document.body.classList.remove('idle'); this.close(); if (on) { this.select(null); document.documentElement.requestFullscreen?.().catch(() => {}); this.cineNext = 0; this.cineHold = 0; } else { this.en.rig.drift = 0; this.en.rig.follow = null; if (document.fullscreenElement) void document.exitFullscreen(); this.capt.classList.remove('on'); } }
+  setAmbient(on: boolean) { if (on) this.stopTour(); this.ambient = on; document.body.classList.toggle('ambient', on); document.body.classList.remove('idle'); this.close(); if (on) { this.select(null); document.documentElement.requestFullscreen?.().catch(() => {}); this.cineNext = 0; this.cineHold = 0; } else { this.en.rig.drift = 0; this.en.rig.follow = null; if (document.fullscreenElement) void document.exitFullscreen(); this.capt.classList.remove('on'); } }
   private capt = this.root.appendChild(h('p', { class: 'caption' }));
   private caption(s: string) { this.capt.classList.remove('on'); setTimeout(() => { this.capt.textContent = s; if (this.ambient) this.capt.classList.add('on'); }, 700); }
   private cinematic(now: number) {
@@ -431,6 +431,44 @@ export class App {
     if (pick === 'train' && trk((t) => (t.kind === 'subway' || t.kind === 'lightrail' || t.kind === 'commuter') && t.u !== 1 && Math.hypot(t.x, t.z) < 11000, 900 + R() * 900, 28)) return; if (pick === 'plane' && trk((t) => t.kind === 'aircraft' && t.y > 8 && t.y < 900 && Math.hypot(t.x, t.z) < 18000, 1500 + R() * 1200, 22)) return; if (pick === 'boat' && trk((t) => (t.kind === 'ferry' || t.kind === 'vessel') && Math.hypot(t.x, t.z) < 16000, 900 + R() * 700, 24)) return;
     if (pick === 'obs') { const o = some([...this.live.obs.values()].filter((q) => q.lat != null)); if (o) { rig.flyTo({ x: toX(o.lon!), z: toZ(o.lat!), dist: 2400, tilt: 36, az: R() * 360 }, 6); this.caption(o.text); rig.drift = 1; return; } } if (pick === 'venue') { const [k, evs] = some([...this.world.activeVenues]) ?? []; const v = k ? this.world.venues.get(k) : null; if (v && evs) { rig.flyTo({ x: toX(v.lon), z: toZ(v.lat), dist: 1500, tilt: 32, az: R() * 360 }, 6); this.caption(`${evs[0].title}, ${v.label}`); rig.drift = 1.4; return; } }
     const [n, p] = some(VIEWS); rig.flyTo({ ...p, az: p.az! + (R() - 0.5) * 30 }, 7); this.caption(n); setTimeout(() => { if (this.ambient) rig.drift = R() < 0.5 ? 0.9 : -0.9; }, 7200);
+  }
+  // ------------------------------------------------------------ vehicle tour: hop between live vehicles, one at a time
+  // Borrows Ambient's fly-to-and-follow, but keeps the UI, favours buses, and gives you Next / Stop.
+  tourOn = false; private tourNext = 0; private tourLast = '';
+  private tourBar = this.root.appendChild(h('div', { class: 'tourbar', hidden: true }));
+  private vehLabel(t: Track): string {
+    const p = t.e.props as any;
+    if (t.kind === 'aircraft' || t.kind === 'helicopter') return `${t.e.label}${p.typeName ? ', ' + p.typeName : ''}${p.from && p.to ? `, ${p.from} to ${p.to}` : ''}`;
+    const rn = p.routeName ? String(p.routeName).replace(/^Metro\s+/i, '') : '';
+    const base = rn && !/^\d+$/.test(rn) ? rn : p.route ? 'Route ' + p.route : t.e.label;        // a line name like "Blue Line", else "Route 10"
+    const dest = p.to || p.headsign || p.lastStop;
+    return `${base}${dest ? ' to ' + dest : ''}`;
+  }
+  toggleTour() {
+    if (this.tourOn) { this.stopTour(); return; }
+    this.tourOn = true; this.setAmbient(false); this.close(); this.select(null);
+    document.getElementById('b-tour')?.classList.add('on'); document.body.classList.add('vtour');
+    this.tourBar.replaceChildren(h('span', { class: 'tbk' }, 'Tour'), h('span', { class: 'tbl' }, 'Finding a bus…'), h('button', { class: 'tbnext', onclick: () => { this.tourNext = 0; this.tourStep(performance.now()); } }, 'Next'), h('button', { class: 'tbstop', 'aria-label': 'Stop tour', onclick: () => this.stopTour() }, svg(I.x, 13)));
+    this.tourBar.hidden = false; this.tourNext = 0; this.tourLast = ''; this.tourStep(performance.now());
+  }
+  stopTour() { if (!this.tourOn) return; this.tourOn = false; document.getElementById('b-tour')?.classList.remove('on'); document.body.classList.remove('vtour'); this.tourBar.hidden = true; this.en.rig.drift = 0; this.en.rig.follow = null; this.capt.classList.remove('on'); }
+  private tourStep(now: number) {
+    if (!this.tourOn) return;
+    const R = Math.random, rig = this.en.rig, some = <T>(a: T[]): T | undefined => a[Math.floor(R() * a.length)];
+    const kinds: [string[], number][] = [[['bus', 'shuttle', 'silverline'], 5], [['subway', 'lightrail'], 2], [['aircraft'], 1]];
+    let picked: Track | undefined;
+    for (let tries = 0; tries < 5 && !picked; tries++) {
+      let tot = kinds.reduce((s, k) => s + k[1], 0), r = R() * tot, grp = kinds[0][0];
+      for (const [g, w] of kinds) { r -= w; if (r <= 0) { grp = g; break; } }
+      const pool = [...this.fleet.tracks.values()].filter((t) => grp.includes(t.kind) && onCity(t.x, t.z));
+      picked = some(pool.filter((t) => t.e.id !== this.tourLast)) ?? some(pool);
+    }
+    if (!picked) { this.tourNext = now + 2500; return; }
+    const t = picked; this.tourLast = t.e.id; const air = t.kind === 'aircraft' || t.kind === 'helicopter';
+    rig.follow = null; rig.flyTo({ x: t.x, z: t.z, dist: air ? 520 : 300, tilt: air ? 20 : 42, az: t.hd + (R() < 0.5 ? 34 : -34) }, 4.5);
+    setTimeout(() => { if (this.tourOn && this.tourLast === t.e.id) { rig.startFollow(() => this.fleet.pos(t.e.id)); rig.drift = 1; } }, 4600);
+    const line = this.vehLabel(t); this.caption(line); const el = this.tourBar.querySelector('.tbl'); if (el) el.textContent = line;
+    this.tourNext = now + 14000;
   }
 }
 export const VIEWS: [string, Partial<Pose>][] = CITY.places ?? [];
