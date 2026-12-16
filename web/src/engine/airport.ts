@@ -67,7 +67,8 @@ export function airportLights(runways: RunwayPair[] | undefined, groundAt: (x: n
       void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; gl_Position.z-=.0004*gl_Position.w;
         float s=1.6/(uPx*-mv.z); float k=1.;
         if(col.a>=0.){ float t=fract(uTime*2.); k=.25+exp(-pow((t-col.a)*30.,2.))*2.5; }
-        gl_PointSize=clamp(s*(col.a>=0.?1.5:1.),1.4,10.); vC=col.rgb; vA=min(1.,s/1.4)*k*smoothstep(.02,.4,uLamps); }`,
+        float eb=col.a<0.?(.78+.22*sin(uTime*.5+(position.x+position.z)*.004)):1.;
+        gl_PointSize=clamp(s*(col.a>=0.?1.5:1.),1.4,10.); vC=col.rgb; vA=min(1.,s/1.4)*k*smoothstep(.02,.4,uLamps)*eb; }`,
     fragmentShader: /* glsl */ `precision highp float; varying vec3 vC; varying float vA;
       void main(){ vec2 p=gl_PointCoord*2.-1.; float d=dot(p,p); if(d>1.) discard; gl_FragColor=vec4(vC*(exp(-d*6.)*1.1+exp(-d*30.)*2.6)*vA,1.); }`,
   });

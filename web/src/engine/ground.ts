@@ -91,7 +91,7 @@ void main(){
     ${'' /* arterials carry the light; side streets are dim; paths in parks are dark */}
     float far=smoothstep(1.,6.,px), lum=mix(q,.24,far), k=m==28?0.:m==29?.13:m==30?.56:m==31?.98:m==39?.6:1.;
     vec3 lc=m==32?vec3(1.,.70,.40):mix(vec3(1.,.62,.30),vec3(1.,.83,.60),smoothstep(.35,.65,noise(vW.xz*.0006+.37)));
-    emit+=lc*lum*k*uLamps*.8*(alb+.12);
+    emit+=lc*lum*k*uLamps*.8*(alb+.12)*(.8+.2*sin(uTime*.5+dot(vW.xz,vec2(.6,.85))*.0035));
   } else if(uLamps>.01&&(m==27||m==16||m==17||m==19||m==20||m==11)) emit+=vec3(1.,.75,.5)*alb*uLamps*(m==19?.22:m==27?.09:.045);
   ${'' /* apron floodlights: sodium pools on a 70 m grid, so the stands read at night */}
   if(m==19&&uLamps>.01){ vec2 c=vW.xz/70.; vec2 f=fract(c)-.5; float pool=exp(-dot(f,f)*9.)*step(.35,h21(floor(c))); emit+=vec3(1.,.72,.38)*alb*pool*uLamps*.9; }
