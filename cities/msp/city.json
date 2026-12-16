@@ -43,9 +43,10 @@
       "gtfs": "https://svc.metrotransit.org/mtgtfs/gtfs.zip"
     }
   ],
+  "labels": { "hideName": true },
   "view": {
-    "open": { "x": -6707, "z": -1978, "dist": 6000, "az": 45, "tilt": 28 },
-    "openPhone": { "x": -6707, "z": -1978, "dist": 9000, "az": 45, "tilt": 28 }
+    "open": { "x": -6744, "z": -1923, "dist": 5200, "az": 0, "tilt": 36 },
+    "openPhone": { "x": -6744, "z": -1923, "dist": 7500, "az": 0, "tilt": 38 }
   },
   "places": [
     ["Downtown Minneapolis", { "x": -6707, "z": -1978, "dist": 5500, "az": 45, "tilt": 28 }],
@@ -85,6 +86,9 @@
     "labels": { "ink": "#2b2a24", "halo": "#fdf6e8cc" }
   },
   "text": {
+    "simulated": "Automotive traffic is simulated.",
+    "trafficNote": "automotive traffic simulated",
+    "legendSim": "automotive traffic, lit windows, some street lamps",
     "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
   }
 }
