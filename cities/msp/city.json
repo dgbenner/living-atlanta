@@ -86,6 +86,7 @@
     "labels": { "ink": "#2b2a24", "halo": "#fdf6e8cc" }
   },
   "text": {
+    "layers": { "rail": "Metro", "bus": "Buses" },
     "simulated": "Automotive traffic is simulated.",
     "trafficNote": "automotive traffic simulated",
     "legendSim": "automotive traffic, lit windows, some street lamps",
