@@ -111,7 +111,7 @@ export class Fleet {
   pos(id: string): THREE.Vector3 | null { const t = this.tracks.get(id); return t ? new THREE.Vector3(t.x, t.y, t.z) : null; }
   private b(k: string, ghost: boolean) { const key = k + (ghost ? '!' : ''); let b = this.batch.get(key); if (!b) this.batch.set(key, (b = new Batch(MODELS[k].geo, ghost, this.group, (o) => this.en.casters.push(o)))); return b; }
   /** visual exaggeration so miniatures stay legible as the view widens */
-  scaleOf(t: Track, mpp: number): number { const L = t.kind === 'vessel' ? Math.max(8, Number(t.e.props.length) || 20) : MODELS[t.model].len, air = t.kind === 'aircraft' || t.kind === 'helicopter'; const px = air ? (t.model === 'ga' || t.model === 'heli' ? 14 : 22) : t.kind === 'ferry' ? 20 : t.kind === 'vessel' ? 15 : t.kind === 'bus' || t.kind === 'shuttle' ? 9.5 : t.kind === 'commuter' || t.kind === 'amtrak' ? 11 : 10; return Math.max(1, Math.min((px * mpp) / L, air ? 46 : 16)); }
+  scaleOf(t: Track, mpp: number): number { const L = t.kind === 'vessel' ? Math.max(8, Number(t.e.props.length) || 20) : MODELS[t.model].len, air = t.kind === 'aircraft' || t.kind === 'helicopter'; const px = air ? (t.model === 'ga' || t.model === 'heli' ? 28 : 46) : t.kind === 'ferry' ? 30 : t.kind === 'vessel' ? 24 : t.kind === 'bus' || t.kind === 'shuttle' ? 26 : t.kind === 'commuter' || t.kind === 'amtrak' ? 36 : 32; return Math.max(1, Math.min((px * mpp) / L, air ? 96 : 44)); }
   /** The selected bus's baked route, drawn only while it is selected. Rail lines stay as they are. */
   private routeHighlight() {
     const id = this.selected, t = id ? this.tracks.get(id) : undefined, route = t?.kind === 'bus' ? String(t.e.props.route ?? '') : '';
