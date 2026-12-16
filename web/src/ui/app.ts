@@ -98,6 +98,18 @@ export class App {
       return h('button', { class: 'nr' + (l.on ? '' : ' off'), style: `--c:${l.color}`, 'aria-pressed': String(l.on), title: (l.on ? 'Shown' : 'Hidden') + (ago ? ' · updated ' + ago + ' ago' : ''), onclick: () => { l.on = !l.on; this.layerChange(); this.renderLegend(); } },
         svg(iconPath(l.icon), 15), h('span', { class: 'nn' }, l.name), h('b', { class: 'nc' }, c.toLocaleString()), h('i', { class: 'hd ' + hc }), h('span', { class: 'bdg b-' + badge }, badge === 'none' ? '—' : badge.toUpperCase()));
     });
+    // MnDOT 511 incidents (an event layer), shown only where the feed runs
+    const h511 = this.live.health.get('mndot511');
+    if (h511 && h511.state !== 'dormant') {
+      const l511 = layer('511'), byType = new Map<string, number>(); let newest = 0;
+      for (const e of this.live.events.values()) { if (!String(e.source).startsWith('mndot511:')) continue; const cat = String((e.props as any)?.category ?? e.kind); byType.set(cat, (byType.get(cat) ?? 0) + 1); if (e.t > newest) newest = e.t; }
+      const c511 = [...byType.values()].reduce((s, n) => s + n, 0);
+      const NAME: Record<string, string> = { incident: 'crash', closure: 'closure', roadwork: 'road work', obstruction: 'obstruction', restriction: 'restriction' };
+      const breakdown = [...byType.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${NAME[k] ?? k}${n > 1 ? 's' : ''}`).join(', ');
+      const hc = h511.state === 'error' ? 'err' : h511.state === 'stale' ? 'stale' : 'ok', ago = newest ? fAgo(now - newest) : '';
+      rows.push(h('button', { class: 'nr' + (l511.on ? '' : ' off'), style: `--c:${l511.color}`, 'aria-pressed': String(l511.on), title: 'MnDOT 511 · ' + (breakdown || 'no active incidents') + (ago ? ' · updated ' + ago + ' ago' : ''), onclick: () => { l511.on = !l511.on; this.layerChange(); this.renderLegend(); } },
+        svg(iconPath('cone'), 15), h('span', { class: 'nn' }, 'MnDOT 511'), h('b', { class: 'nc' }, c511.toLocaleString()), h('i', { class: 'hd ' + hc }), h('span', { class: 'bdg b-live' }, 'LIVE')));
+    }
     const total = [...agg.values()].reduce((s, a) => s + a.c, 0);
     const srcLive = [...this.live.health.values()].filter((x) => x.state === 'ok').length;
     this.nocEl.replaceChildren(...([
