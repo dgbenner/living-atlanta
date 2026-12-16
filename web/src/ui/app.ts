@@ -35,14 +35,14 @@ const COMP = (d: number) => ['north', 'northeast', 'east', 'southeast', 'south',
 const get = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem('lb.' + k) ?? 'null') ?? d; } catch { return d; } }, put = (k: string, v: any) => { try { localStorage.setItem('lb.' + k, JSON.stringify(v)); } catch { /* private mode */ } };
 
 export class App {
-  root = document.getElementById('ui')!; sel: Sel | null = null; private online = typeof navigator === 'undefined' || navigator.onLine; private panel = h('aside', { class: 'panel', hidden: true, 'aria-label': 'Details' }); private drawer = h('section', { class: 'drawer', hidden: true }); private open = ''; private feedEl = h('ol', { class: 'feed' }); private clockEl = h('span', { class: 'clock' }); private dateEl = h('span', { class: 'date' }); private wxEl = h('span', { class: 'wx' }); private sumEl = h('p', { class: 'now' }); private nocEl = h('section', { class: 'noc', 'aria-label': 'Live now' }); private nocOpen: boolean = get('noc', typeof innerWidth === 'undefined' || innerWidth > 760); private nocT = 0; private tickEl = h('div', { class: 'tick', 'aria-hidden': 'true' }); private tickKey = ''; private cmp = h('div', { class: 'cmp', title: 'Drag to rotate · double-click for north', 'aria-label': 'Compass: drag to rotate the view, double-click to face north' }); private cmpDial: SVGElement | null = null; private status = h('button', { class: 'status', title: 'Data Sources', onclick: () => this.toggle('sources') }); private bar = h('div', { class: 'tbar' }); private toast = h('div', { class: 'toast', role: 'status' }); poi: Poi[] = []; streets: [string, number, number][] = []; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[] = []; ambient = false; private feedOpen: boolean = get('feed', innerWidth > 760 && innerHeight > 520); private panelT = 0; private lastPanel = ''; notify: boolean = get('notify', false); hood: string | null = null;
+  root = document.getElementById('ui')!; sel: Sel | null = null; private online = typeof navigator === 'undefined' || navigator.onLine; private panel = h('aside', { class: 'panel', hidden: true, 'aria-label': 'Details' }); private drawer = h('section', { class: 'drawer', hidden: true }); private open = ''; private feedEl = h('ol', { class: 'feed' }); private clockEl = h('span', { class: 'clock' }); private dateEl = h('span', { class: 'date' }); private wxEl = h('span', { class: 'wx' }); private sumEl = h('p', { class: 'now' }); private nocEl = h('section', { class: 'noc', 'aria-label': 'Live now' }); private nocOpen: boolean = get('noc', typeof innerWidth === 'undefined' || innerWidth > 760); private nocT = 0; private tickEl = h('div', { class: 'tick', 'aria-hidden': 'true' }); private tickKey = ''; private tickCog = h('button', { class: 'tickcog', 'aria-label': 'Choose what shows in the ticker' }); private tickCard = h('div', { class: 'tickcard', hidden: true }); private tickCats = new Set<string>(get('tickcats', ['incidents', 'vehicles', 'conditions', 'weather', 'sources']) as string[]); private cmp = h('div', { class: 'cmp', title: 'Drag to rotate · double-click for north', 'aria-label': 'Compass: drag to rotate the view, double-click to face north' }); private cmpDial: SVGElement | null = null; private status = h('button', { class: 'status', title: 'Data Sources', onclick: () => this.toggle('sources') }); private bar = h('div', { class: 'tbar' }); private toast = h('div', { class: 'toast', role: 'status' }); poi: Poi[] = []; streets: [string, number, number][] = []; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[] = []; ambient = false; private feedOpen: boolean = get('feed', innerWidth > 760 && innerHeight > 520); private panelT = 0; private lastPanel = ''; notify: boolean = get('notify', false); hood: string | null = null;
   constructor(private en: Engine, private live: Live, private fleet: Fleet, private world: World, private clock: Clock, private hooks: { radar: () => void; drawHood: (r: [number, number][] | null) => void; plain: (on: boolean) => void; overlays?: () => void; past?: PastMaps; future?: Future; tours?: Tours }) {
     this.opts = new DisplayOptions(en, this.panel);
     const btn = (id: string, icon: string, label: string, shortcut = '', fn?: () => void) => h('button', { class: 'ib', id: 'b-' + id, 'aria-label': shortcut ? `${label} (${shortcut})` : label, ...(shortcut ? { 'aria-keyshortcuts': shortcut } : {}), onclick: fn ?? (() => this.toggle(id)) }, svg(icon), h('span', { class: 'ibl', 'aria-hidden': 'true' }, id.charAt(0).toUpperCase() + id.slice(1)), h('span', { class: 'tip', role: 'tooltip' }, label, shortcut ? h('kbd', {}, shortcut) : null));
     this.root.append(h('header', { class: 'mast' }, h('h1', {}, CITY.title), CITY.by ? h('p', { class: 'by' }, 'by ', CITY.by.url ? this.a(CITY.by.name, CITY.by.url) : CITY.by.name) : null, h('p', {}, this.clockEl, this.dateEl), h('p', {}, this.wxEl), this.sumEl),
       h('nav', { class: 'rail', 'aria-label': 'Tools' }, CITY.showcase ? h('button', { class: 'tourb', id: 'b-tour', 'aria-label': 'Take the Tour', onclick: () => this.onTour?.() }, svg(I.tour, 14), h('span', {}, 'Tour')) : null, btn('home', I.home, 'Home', 'R', () => this.goHome()), btn('layers', I.layers, 'Layers', 'L'), btn('time', I.moon, 'Time of Day and Playback', 'T'), btn('ambient', I.film, 'Ambient Mode', 'M', () => this.setAmbient(!this.ambient)), btn('settings', I.cog, 'Settings'), btn('about', I.info, 'About', '?'), CITIES.length > 1 ? btn('cities', I.cities, 'Other Cities', 'C') : null),
-      h('section', { class: 'feedbox', 'aria-label': 'City Events' }, h('button', { class: 'feedhead', 'aria-expanded': String(this.feedOpen), onclick: (e: Event) => { this.feedOpen = !this.feedOpen; put('feed', this.feedOpen); (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(this.feedOpen)); this.feedEl.hidden = !this.feedOpen; } }, 'City Events', h('i')), this.feedEl), this.drawer, this.panel, this.bar, this.status, this.nocEl, this.cmp, this.tickEl, this.toast);
-    this.setupCompass();
+      h('section', { class: 'feedbox', 'aria-label': 'City Events' }, h('button', { class: 'feedhead', 'aria-expanded': String(this.feedOpen), onclick: (e: Event) => { this.feedOpen = !this.feedOpen; put('feed', this.feedOpen); (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(this.feedOpen)); this.feedEl.hidden = !this.feedOpen; } }, 'City Events', h('i')), this.feedEl), this.drawer, this.panel, this.bar, this.status, this.nocEl, this.cmp, this.tickEl, this.tickCog, this.tickCard, this.toast);
+    this.setupCompass(); this.setupTicker();
     this.feedEl.hidden = !this.feedOpen;
     this.feedEl.addEventListener('pointerdown', (e) => {
       const li = (e.target as HTMLElement).closest?.('li') as { k?: string; knd?: string } | null;
@@ -61,7 +61,7 @@ export class App {
     live.onObs.push(() => { this.renderFeed(); const n = Date.now(); if (n - this.nocT > 2000) { this.nocT = n; this.renderLegend(); this.renderTicker(); } }); live.onEvents.push((a, snap) => { this.renderFeed(); this.renderLegend(); this.renderTicker(); if (!snap && this.notify) this.pushNotes(a); if (this.open === 'layers') this.renderLayers(); }); live.onState.push(() => { this.renderStatus(); this.renderLegend(); }); setInterval(() => { this.renderStatus(); this.renderLegend(); this.renderTicker(); this.renderFeed(); if (this.open === 'sources' || this.open === 'places') return; }, 15000); setInterval(() => this.renderMast(), 1000); clock.onChange.push(() => { this.renderMast(); this.renderBar(); if (this.open === 'time') this.renderTime(); }); live.onEnv.push(() => this.renderMast());
     en.rig.onFollowLost = () => this.refreshPanel(true); addEventListener('keydown', (e) => this.key(e)); let idle: any; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); if (this.ambient) idle = setTimeout(() => document.body.classList.add('idle'), 3500); }; addEventListener('pointermove', wake); addEventListener('keydown', wake); addEventListener('pointerdown', wake);
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && this.ambient) this.setAmbient(false); }); en.rig.onUser = () => { if (this.ambient) this.cineHold = performance.now() + 25000; if (this.tourOn) this.tourNext = performance.now() + 18000; }; addEventListener('offline', () => { this.online = false; this.renderStatus(); if (this.open === 'sources') void this.renderSources(); }); addEventListener('online', () => { this.online = true; this.renderStatus(); if (this.open === 'sources') void this.renderSources(); });
-    addEventListener('pointerdown', (e) => { if (!this.open) return; const t = e.target as HTMLElement; if (t.closest?.('.drawer, .rail, .bar')) return; this.close(); });
+    addEventListener('pointerdown', (e) => { const t = e.target as HTMLElement; if (!this.tickCard.hidden && !t.closest?.('.tickcard, .tickcog')) this.tickCard.hidden = true; if (!this.open) return; if (t.closest?.('.drawer, .rail, .bar')) return; this.close(); });
     this.renderMast(); this.renderBar(); this.renderStatus(); this.renderLegend(); this.renderTicker();
   }
   private cineHold = 0; private opts: DisplayOptions; onTour: (() => void) | null = null;
@@ -81,6 +81,19 @@ export class App {
     const end = () => { dragging = false; this.cmp.classList.remove('grab'); };
     this.cmp.addEventListener('pointerup', end); this.cmp.addEventListener('pointercancel', end);
     this.cmp.addEventListener('dblclick', (e) => { e.preventDefault(); rig.flyTo({ az: 0 }, 0.7); });
+  }
+  // The ticker's content control: a small card to choose which categories scroll past.
+  private setupTicker() {
+    this.tickCog.append(svg(I.cog, 13));
+    this.tickCog.onclick = () => { this.tickCard.hidden = !this.tickCard.hidden; if (!this.tickCard.hidden) this.renderTickCard(); };
+    this.renderTickCard();
+  }
+  private renderTickCard() {
+    const CATS: [string, string][] = [['incidents', 'Incidents and alerts'], ['vehicles', 'Vehicle counts'], ['conditions', 'Road conditions'], ['weather', 'Weather'], ['sources', 'Data sources']];
+    const apply = () => { put('tickcats', [...this.tickCats]); this.tickKey = ''; this.renderTicker(); this.renderTickCard(); };
+    this.tickCard.replaceChildren(
+      h('div', { class: 'tch' }, h('b', {}, 'Ticker shows'), h('button', { class: 'lk', onclick: () => { CATS.forEach(([k]) => this.tickCats.add(k)); apply(); } }, 'All'), h('button', { class: 'lk', onclick: () => { this.tickCats.clear(); apply(); } }, 'None')),
+      ...CATS.map(([k, name]) => h('label', { class: 'tcrow' + (this.tickCats.has(k) ? ' on' : '') }, h('input', { type: 'checkbox', checked: this.tickCats.has(k), onchange: (e: Event) => { if ((e.target as HTMLInputElement).checked) this.tickCats.add(k); else this.tickCats.delete(k); apply(); } }), h('span', {}, name))));
   }
   // ------------------------------------------------------------ masthead
   private renderMast() {
@@ -146,28 +159,29 @@ export class App {
   }
   // ------------------------------------------------------------ ticker (bottom strip)
   private renderTicker() {
-    const now = this.clock.now(), items: { icon: string; text: string; cls: string }[] = [];
+    const now = this.clock.now(), items: { icon: string; text: string; cls: string; cat: string }[] = [];
     // active events, most urgent first
     const evs = [...this.live.events.values()].filter((e) => this.world.isLive(e, now) && (!e.end || e.end > now) && !(e.start && e.start > now) && (e.severity >= 1 || ['weather-alert', 'emergency-alert', 'flight-delay', 'transit-alert', 'sports', 'concert', 'theater', 'festival'].includes(e.kind)));
     evs.sort((a, b) => b.severity - a.severity || (b.start ?? b.t) - (a.start ?? a.t));
-    for (const e of evs.slice(0, 14)) { const l = layerOfEvent(e); if (l && !l.on) continue; const ti = e.title.replace(/\.\s.*$/, '').slice(0, 72); items.push({ icon: l?.icon ?? 'dot', text: ti + (e.place && !ti.includes(e.place) ? ' · ' + e.place : ''), cls: e.severity >= 3 ? 'u3' : e.severity >= 2 ? 'u2' : '' }); }
+    for (const e of evs.slice(0, 14)) { const l = layerOfEvent(e); if (l && !l.on) continue; const ti = e.title.replace(/\.\s.*$/, '').slice(0, 72); items.push({ icon: l?.icon ?? 'dot', text: ti + (e.place && !ti.includes(e.place) ? ' · ' + e.place : ''), cls: e.severity >= 3 ? 'u3' : e.severity >= 2 ? 'u2' : '', cat: 'incidents' }); }
     // live counts per moving category, busiest first
     const cnt = new Map<string, { c: number; icon: string; name: string }>();
     for (const tr of this.fleet.tracks.values()) { const l = layerOfEntity(tr.e); if (!l || l.group !== 'Moving' || !l.kinds || !l.on) continue; let a = cnt.get(l.id); if (!a) cnt.set(l.id, (a = { c: 0, icon: l.icon, name: l.name })); a.c++; }
     const VERB: Record<string, string> = { bus: 'on Road', rail: 'Active', commuter: 'Active', air: 'Active', sea: 'Active' }, tc = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
-    for (const [id, a] of [...cnt].sort((x, y) => y[1].c - x[1].c)) if (a.c) items.push({ icon: a.icon, text: `${a.c.toLocaleString()} ${a.name} ${VERB[id] ?? 'Active'}`, cls: 's' });
-    if (layer('roadcond').on) { let cond = 0; for (const e of this.live.entities.values()) if (String(e.source).startsWith('mndot511-cond:')) cond++; if (cond) items.push({ icon: 'cloud', text: `${cond} Roads Snow or Ice`, cls: 's' }); }
+    for (const [id, a] of [...cnt].sort((x, y) => y[1].c - x[1].c)) if (a.c) items.push({ icon: a.icon, text: `${a.c.toLocaleString()} ${a.name} ${VERB[id] ?? 'Active'}`, cls: 's', cat: 'vehicles' });
+    if (layer('roadcond').on) { let cond = 0; for (const e of this.live.entities.values()) if (String(e.source).startsWith('mndot511-cond:')) cond++; if (cond) items.push({ icon: 'cloud', text: `${cond} Roads Snow or Ice`, cls: 's', cat: 'conditions' }); }
     const w = this.clock.weather();
-    if (w?.tempC != null) items.push({ icon: 'cloud', text: `${Math.round(w.tempC * 1.8 + 32)}°F${w.text ? ' ' + tc(String(w.text)) : w.wx ? ' ' + tc(String(w.wx)) : ''}`, cls: 's' });
-    if (w?.windMps != null && w.windMps * 2.237 >= 3) { const mph = Math.round(w.windMps * 2.237), g = w.gustMps != null && w.gustMps * 2.237 >= mph + 4 ? ', Gusts ' + Math.round(w.gustMps * 2.237) : ''; items.push({ icon: 'wave', text: `${tc(COMP(w.windDir ?? 0))} Wind ${mph} mph${g}`, cls: 's' }); }
-    if (w?.pressureHpa != null) items.push({ icon: 'dot', text: `Barometer ${(w.pressureHpa * 0.02953).toFixed(2)} inHg`, cls: 's' });
-    const srcLive = [...this.live.health.values()].filter((x) => x.state === 'ok').length; if (srcLive) items.push({ icon: 'dot', text: `${srcLive} Live Data Sources`, cls: 's' });
-    const key = items.map((i) => i.text).join('|');
-    if (!items.length) { if (this.tickKey) { this.tickEl.replaceChildren(); this.tickKey = ''; } return; }
+    if (w?.tempC != null) items.push({ icon: 'cloud', text: `${Math.round(w.tempC * 1.8 + 32)}°F${w.text ? ' ' + tc(String(w.text)) : w.wx ? ' ' + tc(String(w.wx)) : ''}`, cls: 's', cat: 'weather' });
+    if (w?.windMps != null && w.windMps * 2.237 >= 3) { const mph = Math.round(w.windMps * 2.237), g = w.gustMps != null && w.gustMps * 2.237 >= mph + 4 ? ', Gusts ' + Math.round(w.gustMps * 2.237) : ''; items.push({ icon: 'wave', text: `${tc(COMP(w.windDir ?? 0))} Wind ${mph} mph${g}`, cls: 's', cat: 'weather' }); }
+    if (w?.pressureHpa != null) items.push({ icon: 'dot', text: `Barometer ${(w.pressureHpa * 0.02953).toFixed(2)} inHg`, cls: 's', cat: 'weather' });
+    const srcLive = [...this.live.health.values()].filter((x) => x.state === 'ok').length; if (srcLive) items.push({ icon: 'dot', text: `${srcLive} Live Data Sources`, cls: 's', cat: 'sources' });
+    const shown = items.filter((i) => this.tickCats.has(i.cat));
+    const key = shown.map((i) => i.text).join('|');
+    if (!shown.length) { if (this.tickKey) { this.tickEl.replaceChildren(); this.tickKey = ''; } return; }
     if (key === this.tickKey) return; this.tickKey = key;
-    const seg = () => h('div', { class: 'tkseg' }, ...items.map((i) => h('span', { class: 'tki ' + i.cls }, svg(iconPath(i.icon), 12), i.text)));
+    const seg = () => h('div', { class: 'tkseg' }, ...shown.map((i) => h('span', { class: 'tki ' + i.cls }, svg(iconPath(i.icon), 12), i.text)));
     const track = h('div', { class: 'tktrack' }, seg(), seg());
-    track.style.animationDuration = Math.max(28, items.length * 7) + 's';
+    track.style.animationDuration = Math.max(28, shown.length * 7) + 's';
     this.tickEl.replaceChildren(track);
   }
   // ------------------------------------------------------------ feed
