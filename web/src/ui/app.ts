@@ -40,7 +40,7 @@ export class App {
     this.opts = new DisplayOptions(en, this.panel);
     const btn = (id: string, icon: string, label: string, shortcut = '', fn?: () => void) => h('button', { class: 'ib', id: 'b-' + id, 'aria-label': shortcut ? `${label} (${shortcut})` : label, ...(shortcut ? { 'aria-keyshortcuts': shortcut } : {}), onclick: fn ?? (() => this.toggle(id)) }, svg(icon), h('span', { class: 'ibl', 'aria-hidden': 'true' }, id.charAt(0).toUpperCase() + id.slice(1)), h('span', { class: 'tip', role: 'tooltip' }, label, shortcut ? h('kbd', {}, shortcut) : null));
     this.root.append(h('header', { class: 'mast' }, h('h1', {}, CITY.title), CITY.by ? h('p', { class: 'by' }, 'by ', CITY.by.url ? this.a(CITY.by.name, CITY.by.url) : CITY.by.name) : null, h('p', {}, this.clockEl, this.dateEl), h('p', {}, this.wxEl), this.sumEl),
-      h('nav', { class: 'rail', 'aria-label': 'Tools' }, CITY.showcase ? h('button', { class: 'tourb', id: 'b-tour', 'aria-label': 'Take the Tour', onclick: () => this.onTour?.() }, svg(I.tour, 14), h('span', {}, 'Tour')) : btn('tour', I.tour, 'Tour', '', () => this.toggleTour()), btn('home', I.home, 'Home', 'R', () => this.goHome()), btn('search', I.search, 'Search', '/'), btn('layers', I.layers, 'Layers', 'L'), btn('places', I.places, 'Places and Saved Views', 'P'), btn('time', I.moon, 'Time of Day and Playback', 'T'), btn('ambient', I.film, 'Ambient Mode', 'M', () => this.setAmbient(!this.ambient)), btn('settings', I.cog, 'Settings'), btn('about', I.info, 'About', '?'), CITIES.length > 1 ? btn('cities', I.cities, 'Other Cities', 'C') : null),
+      h('nav', { class: 'rail', 'aria-label': 'Tools' }, CITY.showcase ? h('button', { class: 'tourb', id: 'b-tour', 'aria-label': 'Take the Tour', onclick: () => this.onTour?.() }, svg(I.tour, 14), h('span', {}, 'Tour')) : null, btn('home', I.home, 'Home', 'R', () => this.goHome()), btn('layers', I.layers, 'Layers', 'L'), btn('time', I.moon, 'Time of Day and Playback', 'T'), btn('ambient', I.film, 'Ambient Mode', 'M', () => this.setAmbient(!this.ambient)), btn('settings', I.cog, 'Settings'), btn('about', I.info, 'About', '?'), CITIES.length > 1 ? btn('cities', I.cities, 'Other Cities', 'C') : null),
       h('section', { class: 'feedbox', 'aria-label': 'City Events' }, h('button', { class: 'feedhead', 'aria-expanded': String(this.feedOpen), onclick: (e: Event) => { this.feedOpen = !this.feedOpen; put('feed', this.feedOpen); (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(this.feedOpen)); this.feedEl.hidden = !this.feedOpen; } }, 'City Events', h('i')), this.feedEl), this.drawer, this.panel, this.bar, this.status, this.nocEl, this.cmp, this.tickEl, this.toast);
     this.setupCompass();
     this.feedEl.hidden = !this.feedOpen;
@@ -60,7 +60,9 @@ export class App {
     }, true);
     live.onObs.push(() => { this.renderFeed(); const n = Date.now(); if (n - this.nocT > 2000) { this.nocT = n; this.renderLegend(); this.renderTicker(); } }); live.onEvents.push((a, snap) => { this.renderFeed(); this.renderLegend(); this.renderTicker(); if (!snap && this.notify) this.pushNotes(a); if (this.open === 'layers') this.renderLayers(); }); live.onState.push(() => { this.renderStatus(); this.renderLegend(); }); setInterval(() => { this.renderStatus(); this.renderLegend(); this.renderTicker(); this.renderFeed(); if (this.open === 'sources' || this.open === 'places') return; }, 15000); setInterval(() => this.renderMast(), 1000); clock.onChange.push(() => { this.renderMast(); this.renderBar(); if (this.open === 'time') this.renderTime(); }); live.onEnv.push(() => this.renderMast());
     en.rig.onFollowLost = () => this.refreshPanel(true); addEventListener('keydown', (e) => this.key(e)); let idle: any; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); if (this.ambient) idle = setTimeout(() => document.body.classList.add('idle'), 3500); }; addEventListener('pointermove', wake); addEventListener('keydown', wake); addEventListener('pointerdown', wake);
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && this.ambient) this.setAmbient(false); }); en.rig.onUser = () => { if (this.ambient) this.cineHold = performance.now() + 25000; if (this.tourOn) this.tourNext = performance.now() + 18000; }; addEventListener('offline', () => { this.online = false; this.renderStatus(); if (this.open === 'sources') void this.renderSources(); }); addEventListener('online', () => { this.online = true; this.renderStatus(); if (this.open === 'sources') void this.renderSources(); }); this.renderMast(); this.renderBar(); this.renderStatus(); this.renderLegend(); this.renderTicker();
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && this.ambient) this.setAmbient(false); }); en.rig.onUser = () => { if (this.ambient) this.cineHold = performance.now() + 25000; if (this.tourOn) this.tourNext = performance.now() + 18000; }; addEventListener('offline', () => { this.online = false; this.renderStatus(); if (this.open === 'sources') void this.renderSources(); }); addEventListener('online', () => { this.online = true; this.renderStatus(); if (this.open === 'sources') void this.renderSources(); });
+    addEventListener('pointerdown', (e) => { if (!this.open) return; const t = e.target as HTMLElement; if (t.closest?.('.drawer, .rail, .bar')) return; this.close(); });
+    this.renderMast(); this.renderBar(); this.renderStatus(); this.renderLegend(); this.renderTicker();
   }
   private cineHold = 0; private opts: DisplayOptions; onTour: (() => void) | null = null;
   say(s: string) { this.toast.textContent = s; this.toast.classList.add('on'); clearTimeout((this.toast as any).t); (this.toast as any).t = setTimeout(() => this.toast.classList.remove('on'), 2800); }
@@ -108,8 +110,9 @@ export class App {
       const states = a ? [...a.srcs].map((s) => this.live.health.get(s)?.state) : [];
       const hc = states.includes('error') ? 'err' : states.includes('stale') ? 'stale' : c ? 'ok' : 'off';
       const ago = a?.newest ? fAgo(now - a.newest) : '';
-      return h('button', { class: 'nr' + (l.on ? '' : ' off'), style: `--c:${l.color}`, 'aria-pressed': String(l.on), title: (l.on ? 'Shown' : 'Hidden') + (ago ? ' · updated ' + ago + ' ago' : ''), onclick: () => { l.on = !l.on; this.layerChange(); this.renderLegend(); } },
-        svg(iconPath(l.icon), 15), h('span', { class: 'nn' }, l.name), h('b', { class: 'nc' }, c.toLocaleString()), h('i', { class: 'hd ' + hc }), h('span', { class: 'bdg b-' + badge }, badge === 'none' ? '—' : badge.toUpperCase()));
+      const touring = this.tourName === l.name;
+      return h('button', { class: 'nr nrv' + (touring ? ' touring' : '') + (l.on ? '' : ' off'), style: `--c:${l.color}`, 'aria-pressed': String(touring), title: touring ? `Touring ${l.name} — click to stop` : `Tour the ${l.name.toLowerCase()}${c ? ` (${c})` : ' — none nearby'}` + (ago ? ' · updated ' + ago + ' ago' : ''), onclick: () => { if (c || touring) this.tourCategory(l.kinds ?? [], l.name); } },
+        svg(iconPath(l.icon), 15), h('span', { class: 'nn' }, l.name), h('b', { class: 'nc' }, c.toLocaleString()), h('i', { class: 'hd ' + hc }), h('span', { class: 'bdg b-' + badge }, badge === 'none' ? '—' : badge.toUpperCase()), h('i', { class: 'tourdot' }, svg(touring ? I.pause : I.play, 11)));
     });
     // MnDOT 511 incidents (an event layer), shown only where the feed runs
     const h511 = this.live.health.get('mndot511');
@@ -476,7 +479,7 @@ export class App {
   }
   // ------------------------------------------------------------ vehicle tour: hop between live vehicles, one at a time
   // Borrows Ambient's fly-to-and-follow, but keeps the UI, favours buses, and gives you Next / Stop.
-  tourOn = false; private tourNext = 0; private tourLast = '';
+  tourOn = false; private tourNext = 0; private tourLast = ''; private tourKinds: string[] = []; tourName = '';
   private tourBar = this.root.appendChild(h('div', { class: 'tourbar', hidden: true }));
   private vehLabel(t: Track): string {
     const p = t.e.props as any;
@@ -486,29 +489,24 @@ export class App {
     const dest = p.to || p.headsign || p.lastStop;
     return `${base}${dest ? ' to ' + dest : ''}`;
   }
-  toggleTour() {
-    if (this.tourOn) { this.stopTour(); return; }
-    this.tourOn = true; this.setAmbient(false); this.close(); this.select(null);
-    document.getElementById('b-tour')?.classList.add('on'); document.body.classList.add('vtour');
-    this.tourBar.replaceChildren(h('span', { class: 'tbk' }, 'Tour'), h('span', { class: 'tbl' }, 'Finding a bus…'), h('button', { class: 'tbnext', onclick: () => { this.tourNext = 0; this.tourStep(performance.now()); } }, 'Next'), h('button', { class: 'tbstop', 'aria-label': 'Stop tour', onclick: () => this.stopTour() }, svg(I.x, 13)));
-    this.tourBar.hidden = false; this.tourNext = 0; this.tourLast = ''; this.tourStep(performance.now());
+  /** Tour one category of vehicle, hopping one to the next. Called from the legend rows. Same category again stops it. */
+  tourCategory(kinds: string[], name: string) {
+    if (this.tourOn && this.tourName === name) { this.stopTour(); return; }
+    this.tourKinds = kinds; this.tourName = name; this.setAmbient(false); this.close();
+    if (!this.tourOn) { this.tourOn = true; document.body.classList.add('vtour'); }
+    this.tourBar.replaceChildren(h('span', { class: 'tbk' }, 'Touring'), h('span', { class: 'tbl' }, 'Finding ' + name.toLowerCase() + '…'), h('button', { class: 'tbnext', onclick: () => { this.tourNext = 0; this.tourStep(performance.now()); } }, 'Next'), h('button', { class: 'tbstop', 'aria-label': 'Stop tour', onclick: () => this.stopTour() }, svg(I.x, 13)));
+    this.tourBar.hidden = false; this.tourNext = 0; this.tourLast = ''; this.select(null); this.tourStep(performance.now()); this.renderLegend();
   }
-  stopTour() { if (!this.tourOn) return; this.tourOn = false; document.getElementById('b-tour')?.classList.remove('on'); document.body.classList.remove('vtour'); this.tourBar.hidden = true; this.en.rig.drift = 0; this.en.rig.follow = null; this.capt.classList.remove('on'); }
+  stopTour() { if (!this.tourOn) return; this.tourOn = false; this.tourName = ''; document.body.classList.remove('vtour'); this.tourBar.hidden = true; this.en.rig.drift = 0; this.en.rig.follow = null; this.capt.classList.remove('on'); this.select(null); this.renderLegend(); }
   private tourStep(now: number) {
     if (!this.tourOn) return;
     const R = Math.random, rig = this.en.rig, some = <T>(a: T[]): T | undefined => a[Math.floor(R() * a.length)];
-    const kinds: [string[], number][] = [[['bus', 'shuttle', 'silverline'], 5], [['subway', 'lightrail'], 2], [['aircraft'], 1]];
-    let picked: Track | undefined;
-    for (let tries = 0; tries < 5 && !picked; tries++) {
-      let tot = kinds.reduce((s, k) => s + k[1], 0), r = R() * tot, grp = kinds[0][0];
-      for (const [g, w] of kinds) { r -= w; if (r <= 0) { grp = g; break; } }
-      const pool = [...this.fleet.tracks.values()].filter((t) => grp.includes(t.kind) && onCity(t.x, t.z));
-      picked = some(pool.filter((t) => t.e.id !== this.tourLast)) ?? some(pool);
-    }
+    const pool = [...this.fleet.tracks.values()].filter((t) => this.tourKinds.includes(t.kind) && onCity(t.x, t.z));
+    const picked = some(pool.filter((t) => t.e.id !== this.tourLast)) ?? some(pool);
     if (!picked) { this.tourNext = now + 2500; return; }
     const t = picked; this.tourLast = t.e.id; const air = t.kind === 'aircraft' || t.kind === 'helicopter';
     rig.follow = null; rig.flyTo({ x: t.x, z: t.z, dist: air ? 520 : 300, tilt: air ? 20 : 42, az: t.hd + (R() < 0.5 ? 34 : -34) }, 4.5);
-    setTimeout(() => { if (this.tourOn && this.tourLast === t.e.id) { rig.startFollow(() => this.fleet.pos(t.e.id)); rig.drift = 1; } }, 4600);
+    setTimeout(() => { if (this.tourOn && this.tourLast === t.e.id) { rig.startFollow(() => this.fleet.pos(t.e.id)); rig.drift = 1; this.select({ t: 'entity', id: t.e.id }, false); } }, 4600);
     const line = this.vehLabel(t); this.caption(line); const el = this.tourBar.querySelector('.tbl'); if (el) el.textContent = line;
     this.tourNext = now + 14000;
   }
