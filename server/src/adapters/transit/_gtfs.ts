@@ -58,6 +58,34 @@ export function unzip(buf: Buffer, names: string[], maxBytes = 50e6): Record<str
   return out;
 }
 
+/**
+ * Inflate ONE entry of a zip and hand each line to `onLine`, without ever holding the whole decompressed text as
+ * a single JS string or a `.split('\n')` array. For a huge member — MARTA's stop_times.txt is ~140 MB, ~1.8M
+ * lines — that split keeps 1.8M substrings (each pinning the 140 MB parent) alive at once; here only the flat
+ * inflated Buffer is held transiently, and the callback decides per line how much (if any) to decode. Returns
+ * false if the entry is absent.
+ */
+export function unzipLines(buf: Buffer, name: string, onLine: (raw: Buffer, start: number, end: number) => void, maxBytes = 300e6): boolean {
+  let e = buf.length - 22; while (e >= 0 && buf.readUInt32LE(e) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('not a zip file');
+  let p = buf.readUInt32LE(e + 16); const n = buf.readUInt16LE(e + 10);
+  for (let k = 0; k < n && buf.readUInt32LE(p) === 0x02014b50; k++) {
+    const method = buf.readUInt16LE(p + 10), size = buf.readUInt32LE(p + 20), nl = buf.readUInt16LE(p + 28), xl = buf.readUInt16LE(p + 30), cl = buf.readUInt16LE(p + 32), off = buf.readUInt32LE(p + 42);
+    if (buf.toString('utf8', p + 46, p + 46 + nl) === name) {
+      const data = off + 30 + buf.readUInt16LE(off + 26) + buf.readUInt16LE(off + 28), body = buf.subarray(data, data + size);
+      const raw = method === 8 ? inflateRawSync(body, { maxOutputLength: maxBytes }) : body;
+      // Hand each line to the callback as (buffer, start, end) rather than a decoded string, so the caller can
+      // reject an unwanted row by reading just its first field — the whole line is never turned into a string.
+      let start = 0;
+      for (let i = 0; i < raw.length; i++) if (raw[i] === 10) { onLine(raw, start, i > start && raw[i - 1] === 13 ? i - 1 : i); start = i + 1; }
+      if (start < raw.length) onLine(raw, start, raw.length);
+      return true;
+    }
+    p += 46 + nl + xl + cl;
+  }
+  return false;
+}
+
 export interface GtfsRoute { name: string; color?: string; /** route_short_name, the number or letter riders use */ short?: string; /** GTFS route_type */ type?: number }
 function routesFrom(text: string): Record<string, GtfsRoute> {
   const out: Record<string, GtfsRoute> = {};
