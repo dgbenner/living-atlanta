@@ -104,6 +104,7 @@ input[type=search]{width:100%;padding:8px 0;border-bottom:1px solid var(--line);
 .city-labels .lb:not(.water){color:var(--label-ink,#fffdf6);text-shadow:0 0 3px var(--label-halo,#1a1c1e),0 0 7px var(--label-halo,#1a1c1e),0 1px 2px var(--label-halo,#1a1c1e)}
 .city-labels .lb.sub{color:color-mix(in srgb,var(--label-ink,#fffdf6),transparent 16%)}
 .city-labels .lb.st{color:color-mix(in srgb,var(--label-ink,#fffdf6),transparent 30%)}
+body.night.city-labels .lb:not(.water){color:#fffdf6;text-shadow:0 0 3px #11131aee,0 0 8px #11131ab8,0 1px 2px #11131a}body.night.city-labels .lb.sub{color:#fffdf6cc}body.night.city-labels .lb.st{color:#fffdf6a0}.lb{transition:opacity .4s,color .7s,text-shadow .7s}
 
 /* toolbar icon labels (desktop only; hidden on phone widths) */
 .ibl{display:none}
