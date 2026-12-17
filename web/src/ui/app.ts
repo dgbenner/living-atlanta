@@ -112,12 +112,12 @@ export class App {
     type Agg = { c: number; newest: number; srcs: Set<string>; basis: Map<string, number> };
     const agg = new Map<string, Agg>();
     for (const tr of this.fleet.tracks.values()) {
-      const l = layerOfEntity(tr.e); if (!l || l.group !== 'Moving' || !l.kinds) continue;
+      const l = layerOfEntity(tr.e); if (!l || !l.kinds?.some((k) => MOVING.has(k))) continue;
       let a = agg.get(l.id); if (!a) agg.set(l.id, (a = { c: 0, newest: 0, srcs: new Set(), basis: new Map() }));
       a.c++; if (tr.e.t > a.newest) a.newest = tr.e.t; a.srcs.add(tr.e.source); a.basis.set(tr.e.basis, (a.basis.get(tr.e.basis) ?? 0) + 1);
     }
     // show vehicle layers that are carrying something now, plus the always-relevant ones so the panel never empties
-    const rows = LAYERS.filter((l) => l.group === 'Moving' && l.kinds && (agg.get(l.id)?.c || ['rail', 'bus', 'air'].includes(l.id))).map((l) => {
+    const rows = LAYERS.filter((l) => l.kinds?.some((k) => MOVING.has(k)) && (agg.get(l.id)?.c || ['rail', 'bus', 'air'].includes(l.id))).map((l) => {
       const a = agg.get(l.id), c = a?.c ?? 0;
       const basis = a ? [...a.basis.entries()].sort((x, y) => y[1] - x[1])[0]?.[0] : undefined;
       const badge = !c ? 'none' : basis === 'scheduled' ? 'sched' : basis === 'simulated' ? 'sim' : 'live';
@@ -151,7 +151,7 @@ export class App {
     // Automotive — simulated ambient street traffic. A toggle with no true count, so you can turn the cars on or off.
     const lt = layer('traffic');
     rows.push(h('button', { class: 'nr' + (lt.on ? '' : ' off'), style: `--c:${lt.color}`, 'aria-pressed': String(lt.on), title: 'Simulated street traffic — turn the ambient cars ' + (lt.on ? 'off' : 'on'), onclick: () => { lt.on = !lt.on; this.layerChange(); this.renderLegend(); this.renderTicker(); } },
-      svg(iconPath('car'), 15), h('span', { class: 'nn' }, 'Automotive'), h('b', { class: 'nc' }, '—'), h('i', { class: 'hd off' }), h('span', { class: 'bdg b-sim' }, 'SIM'), h('i', { class: 'tourdot' })));
+      svg(iconPath('car'), 15), h('span', { class: 'nn' }, lt.name), h('b', { class: 'nc' }, '—'), h('i', { class: 'hd off' }), h('span', { class: 'bdg b-sim' }, 'SIM'), h('i', { class: 'tourdot' })));
     const total = [...agg.values()].reduce((s, a) => s + a.c, 0);
     const srcLive = [...this.live.health.values()].filter((x) => x.state === 'ok').length;
     this.nocEl.replaceChildren(...([
@@ -168,15 +168,15 @@ export class App {
     for (const e of evs.slice(0, 14)) { const l = layerOfEvent(e); if (l && !l.on) continue; const ti = e.title.replace(/\.\s.*$/, '').slice(0, 72); items.push({ icon: l?.icon ?? 'dot', text: ti + (e.place && !ti.includes(e.place) ? ' · ' + e.place : ''), cls: e.severity >= 3 ? 'u3' : e.severity >= 2 ? 'u2' : '', cat: 'incidents' }); }
     // live counts per moving category, busiest first
     const cnt = new Map<string, { c: number; icon: string; name: string }>();
-    for (const tr of this.fleet.tracks.values()) { const l = layerOfEntity(tr.e); if (!l || l.group !== 'Moving' || !l.kinds || !l.on) continue; let a = cnt.get(l.id); if (!a) cnt.set(l.id, (a = { c: 0, icon: l.icon, name: l.name })); a.c++; }
-    const VERB: Record<string, string> = { bus: 'on Road', rail: 'Active', commuter: 'Active', air: 'Active', sea: 'Active' }, tc = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
-    for (const [id, a] of [...cnt].sort((x, y) => y[1].c - x[1].c)) if (a.c) items.push({ icon: a.icon, text: `${a.c.toLocaleString()} ${a.name} ${VERB[id] ?? 'Active'}`, cls: 's', cat: 'vehicles' });
+    for (const tr of this.fleet.tracks.values()) { const l = layerOfEntity(tr.e); if (!l || !l.kinds?.some((k) => MOVING.has(k)) || !l.on) continue; let a = cnt.get(l.id); if (!a) cnt.set(l.id, (a = { c: 0, icon: l.icon, name: l.name })); a.c++; }
+    const VERB: Record<string, string> = { bus: 'In Service', rail: 'In Service', commuter: 'In Service', air: 'Tracked', sea: 'Tracked' }, tc = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+    for (const [id, a] of [...cnt].sort((x, y) => y[1].c - x[1].c)) if (a.c) items.push({ icon: a.icon, text: `${a.c.toLocaleString()} ${a.name} ${VERB[id] ?? 'Tracked'}`, cls: 's', cat: 'vehicles' });
     if (layer('roadcond').on) { let cond = 0; for (const e of this.live.entities.values()) if (String(e.source).startsWith('mndot511-cond:')) cond++; if (cond) items.push({ icon: 'cloud', text: `${cond} Roads Snow or Ice`, cls: 's', cat: 'conditions' }); }
     const w = this.clock.weather();
     if (w?.tempC != null) items.push({ icon: 'cloud', text: `${Math.round(w.tempC * 1.8 + 32)}°F${w.text ? ' ' + tc(String(w.text)) : w.wx ? ' ' + tc(String(w.wx)) : ''}`, cls: 's', cat: 'weather' });
     if (w?.windMps != null && w.windMps * 2.237 >= 3) { const mph = Math.round(w.windMps * 2.237), g = w.gustMps != null && w.gustMps * 2.237 >= mph + 4 ? ', Gusts ' + Math.round(w.gustMps * 2.237) : ''; items.push({ icon: 'wave', text: `${tc(COMP(w.windDir ?? 0))} Wind ${mph} mph${g}`, cls: 's', cat: 'weather' }); }
     if (w?.pressureHpa != null) items.push({ icon: 'dot', text: `Barometer ${(w.pressureHpa * 0.02953).toFixed(2)} inHg`, cls: 's', cat: 'weather' });
-    const srcLive = [...this.live.health.values()].filter((x) => x.state === 'ok').length; if (srcLive) items.push({ icon: 'dot', text: `${srcLive} Live Data Sources`, cls: 's', cat: 'sources' });
+    const srcLive = [...this.live.health.values()].filter((x) => x.state === 'ok').length; if (srcLive) items.push({ icon: 'dot', text: `${srcLive} Sources Live`, cls: 's', cat: 'sources' });
     const shown = items.filter((i) => this.tickCats.has(i.cat));
     const key = shown.map((i) => i.text).join('|');
     if (!shown.length) { if (this.tickKey) { this.tickEl.replaceChildren(); this.tickKey = ''; } return; }
