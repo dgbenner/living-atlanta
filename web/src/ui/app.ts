@@ -208,9 +208,9 @@ export class App {
     if (!onCity(t0.x, t0.z)) { rig.flyTo(frameActivity(t0.x, t0.z, rig.goal, rig.cam.aspect || 1, 2600)); this.refreshPanel(true); return; }
     // first person: the eye sits at the vehicle, looking forward along its heading; the vehicle itself is hidden
     const air = t0.kind === 'aircraft' || t0.kind === 'helicopter', sea = t0.kind === 'ferry' || t0.kind === 'vessel';
-    rig.startRide(() => this.fleet.ridePose(id), air ? { eye: 3, ahead: 700, drop: 70 } : sea ? { eye: 6, ahead: 360, drop: 42 } : { eye: 5, ahead: 240, drop: 34 });
+    rig.startRide(() => this.fleet.ridePose(id), air ? { eye: 3, ahead: 700, basePitch: -10, minPitch: -80, maxPitch: 85 } : sea ? { eye: 6, ahead: 360, basePitch: 0, minPitch: 0, maxPitch: 85 } : { eye: 5, ahead: 240, basePitch: 0, minPitch: 0, maxPitch: 85 });
     this.fleet.hidden.clear(); this.fleet.hidden.add(id); this.riding = id;
-    if (!this.rideTimer) { this.en.r.domElement.addEventListener('pointerdown', () => { if (this.riding) { rig.endRide(); this.fleet.hidden.clear(); this.riding = null; } }); this.rideTimer = setInterval(() => {
+    if (!this.rideTimer) { this.rideTimer = setInterval(() => {
       const t = this.riding ? this.fleet.tracks.get(this.riding) : null; if (!t || !rig.ride) { if (this.riding) { this.riding = null; this.fleet.hidden.clear(); this.refreshPanel(true); } if (this.rideOpened) { this.rideOpened = false; this.underground(false); } return; }
       // while the vehicle is in a tunnel the ground is opened up so it can be seen, and closed again when it comes out
       const under = t.u === 1; if (under && !this.fleet.xray) { this.underground(true); this.rideOpened = true; } else if (!under && this.rideOpened) { this.rideOpened = false; this.underground(false); }

@@ -134,7 +134,7 @@ const at = (e: PointerEvent | MouseEvent) => { const r = canvas.getBoundingClien
 canvas.addEventListener('pointermove', (e) => { if (e.buttons || performance.now() - hov < 40) return; hov = performance.now(); const [x, y] = at(e), m = world.pick(x, y), t = m ? null : fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); world.hover = m?.id ?? null; fleet.hover = t?.e.id ?? null; canvas.classList.toggle('hit', !!(m || t)); canvas.title = m ? (m.ev?.title ?? m.e?.label ?? '') : t ? t.e.label : ''; });
 const genericName = (n: string) => !n || n.startsWith('i3s-') || /^[a-z0-9]+(-[a-z0-9]+)*$/.test(n);
 canvas.addEventListener('click', (e) => {
-  if (en.rig.wasDrag) return;
+  if (en.rig.wasDrag || en.rig.ride) return; // in first-person ride, a click shouldn't pick or deselect — drag looks around, Stop POV leaves
   const [x, y] = at(e);
   const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null;
   const b = ray ? en.city.pick(ray) : null;

@@ -114,17 +114,19 @@ export class CameraRig {
   follow: (() => THREE.Vector3 | null) | null = null;
   // first-person ride: eye at the vehicle, looking forward along its heading (the vehicle itself is hidden)
   ride: (() => { x: number; y: number; z: number; hd: number } | null) | null = null;
-  private rideEye = new THREE.Vector3(); private rideHd = 0; private rideOn = false; private rideH = 4; private rideAhead = 300; private rideDrop = 42;
+  private rideEye = new THREE.Vector3(); private rideHd = 0; private rideOn = false; private rideH = 4; private rideAhead = 300;
+  // look-around offsets while riding (drag to aim); pitch is clamped per vehicle — a plane can look down, a ground vehicle cannot pass the horizon
+  rideYaw = 0; ridePitch = 0; private rideBaseP = 0; private ridePMin = 0; private ridePMax = 85;
   onUser: (() => void) | null = null; onFollowLost: (() => void) | null = null;
   private fly: { a: Pose; b: Pose; t: number; T: number; hop: number } | null = null;
-  private ptr = new Map<number, { x: number; y: number }>(); private mode: 'pan' | 'rot' | null = null; private grab: THREE.Vector3 | null = null; private pinch = 0; private pinchAng = 0; private vel = { x: 0, z: 0 }; private moved = 0; private grabY = 0;
+  private ptr = new Map<number, { x: number; y: number }>(); private mode: 'pan' | 'rot' | 'look' | null = null; private grab: THREE.Vector3 | null = null; private pinch = 0; private pinchAng = 0; private vel = { x: 0, z: 0 }; private moved = 0; private grabY = 0;
   private keys = new Set<string>(); drift = 0; private followBlend = 0; private touch = false;
   constructor(private el: HTMLElement, private groundAt: (r: THREE.Ray, o?: THREE.Vector3) => THREE.Vector3 | null, private h: (x: number, z: number) => number) {
     el.addEventListener('pointerdown', (e) => {
       try { el.setPointerCapture(e.pointerId); } catch { /* the gesture still tracks if capture is refused */ }
       this.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.moved = 0; this.vel.x = this.vel.z = 0;
       if (e.pointerType === 'touch') this.touch = true;
-      if (this.ptr.size === 1) { this.mode = e.button === 2 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button === 1 || this.follow ? 'rot' : 'pan'; this.grab = this.rayGround(e.clientX, e.clientY); this.grabY = this.grab?.y ?? this.focusY; } else { this.mode = null; const [a, b] = [...this.ptr.values()]; this.pinch = Math.hypot(a.x - b.x, a.y - b.y); this.pinchAng = Math.atan2(b.y - a.y, b.x - a.x); }
+      if (this.ptr.size === 1) { this.mode = this.ride ? 'look' : e.button === 2 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button === 1 || this.follow ? 'rot' : 'pan'; this.grab = this.rayGround(e.clientX, e.clientY); this.grabY = this.grab?.y ?? this.focusY; } else { this.mode = null; const [a, b] = [...this.ptr.values()]; this.pinch = Math.hypot(a.x - b.x, a.y - b.y); this.pinchAng = Math.atan2(b.y - a.y, b.x - a.x); }
     });
     el.addEventListener('pointermove', (e) => {
       const p = this.ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; this.moved += Math.abs(dx) + Math.abs(dy);
@@ -134,7 +136,8 @@ export class CameraRig {
         this.goal.tilt = clamp(this.goal.tilt + dy * 0.06, 12, 89); this.pinch = d; this.pinchAng = ang; this.keep(); return;
       }
       if (this.moved < 4) return; p.x = e.clientX; p.y = e.clientY;
-      if (this.mode === 'rot') { this.user(true); this.goal.az -= dx * 0.28; this.goal.tilt = clamp(this.goal.tilt + dy * 0.2, 12, 89); }
+      if (this.mode === 'look') { if (this.ride) { this.rideYaw -= dx * 0.24; this.ridePitch = clamp(this.ridePitch - dy * 0.22, this.ridePMin - this.rideBaseP, this.ridePMax - this.rideBaseP); } }
+      else if (this.mode === 'rot') { this.user(true); this.goal.az -= dx * 0.28; this.goal.tilt = clamp(this.goal.tilt + dy * 0.2, 12, 89); }
       else if (this.mode === 'pan') {
         // measured on the level the drag started at: re-sampling the terrain under the cursor on every move made the
         // map creep and jump back over hills, and more so on the LiDAR ground
@@ -155,6 +158,7 @@ export class CameraRig {
     };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', (e) => e.preventDefault());
     el.addEventListener('wheel', (e) => {
+      if (this.ride) { e.preventDefault(); return; }
       e.preventDefault(); this.user(true); const k = Math.exp(clamp(e.deltaY * (e.deltaMode ? 18 : 1), -240, 240) * (e.ctrlKey ? 0.006 : 0.0016));
       const cap = maxDist(this.goal.tilt, this.cam.aspect || 1, this.goal.az), nd = clamp(this.goal.dist * k, MIN_DIST, cap), f = nd / this.goal.dist;
       if (!this.follow) { const g = this.rayGround(e.clientX, e.clientY); if (g && g.distanceTo(this.focus) < this.goal.dist * 1.5) { this.goal.x += (g.x - this.goal.x) * (1 - f); this.goal.z += (g.z - this.goal.z) * (1 - f); } } this.goal.dist = nd; this.keep();
@@ -179,7 +183,7 @@ export class CameraRig {
     this.follow = null; this.ride = null; this.rideOn = false; this.fly = { a, b, t: 0, T: T ?? clamp(0.9 + Math.log10(1 + d / 400) * 0.9, 0.9, 4), hop }; this.goal = { ...b };
   }
   startFollow(fn: () => THREE.Vector3 | null) { this.follow = fn; this.ride = null; this.rideOn = false; this.fly = null; this.followBlend = 0; }
-  startRide(get: () => { x: number; y: number; z: number; hd: number } | null, opts?: { eye?: number; ahead?: number; drop?: number }) { this.ride = get; this.follow = null; this.fly = null; this.rideOn = false; this.rideH = opts?.eye ?? 4; this.rideAhead = opts?.ahead ?? 300; this.rideDrop = opts?.drop ?? 42; }
+  startRide(get: () => { x: number; y: number; z: number; hd: number } | null, opts?: { eye?: number; ahead?: number; basePitch?: number; minPitch?: number; maxPitch?: number }) { this.ride = get; this.follow = null; this.fly = null; this.rideOn = false; this.rideYaw = 0; this.ridePitch = 0; this.rideH = opts?.eye ?? 4; this.rideAhead = opts?.ahead ?? 300; this.rideBaseP = opts?.basePitch ?? 0; this.ridePMin = opts?.minPitch ?? 0; this.ridePMax = opts?.maxPitch ?? 85; }
   endRide() { if (this.ride) { this.ride = null; this.rideOn = false; this.onFollowLost?.(); } }
   snap(p: Partial<Pose>) {
     Object.assign(this.pose, p); Object.assign(this.goal, p); this.fly = null;
@@ -202,12 +206,13 @@ export class CameraRig {
         const dh = ((((v.hd - this.rideHd) % 360) + 540) % 360) - 180; this.rideHd += dh * (1 - Math.exp(-dt * 2.5));
         const ke = 1 - Math.exp(-dt * 6);
         this.rideEye.x += (v.x - this.rideEye.x) * ke; this.rideEye.y += (eyeY - this.rideEye.y) * ke; this.rideEye.z += (v.z - this.rideEye.z) * ke;
-        const h = (this.rideHd * Math.PI) / 180, fx = Math.sin(h), fz = -Math.cos(h);
-        this.focus.set(this.rideEye.x + fx * this.rideAhead, this.rideEye.y - this.rideDrop, this.rideEye.z + fz * this.rideAhead);
+        const az = ((this.rideHd + this.rideYaw) * Math.PI) / 180, el = (clamp(this.rideBaseP + this.ridePitch, this.ridePMin, this.ridePMax) * Math.PI) / 180;
+        const ch = Math.cos(el), fx = ch * Math.sin(az), fy = Math.sin(el), fz = ch * -Math.cos(az);
+        this.focus.set(this.rideEye.x + fx * this.rideAhead, this.rideEye.y + fy * this.rideAhead, this.rideEye.z + fz * this.rideAhead);
         this.cam.position.copy(this.rideEye); this.cam.up.set(0, 1, 0); this.cam.lookAt(this.focus);
         this.cam.near = 2; this.cam.far = 24000; this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(true);
         // keep the orbit pose under the view so leaving the ride hands off without a jump
-        p.x = g.x = this.focus.x; p.z = g.z = this.focus.z; p.az = g.az = ((this.rideHd % 360) + 360) % 360; p.tilt = g.tilt = 14; p.dist = g.dist = this.rideAhead; this.focusY = this.focus.y;
+        p.x = g.x = this.focus.x; p.z = g.z = this.focus.z; p.az = g.az = ((az * 180) / Math.PI % 360 + 360) % 360; p.tilt = g.tilt = 14; p.dist = g.dist = this.rideAhead; this.focusY = this.focus.y;
         return;
       }
     }
