@@ -178,7 +178,7 @@ export class CameraRig {
     const d = Math.hypot(b.x - a.x, b.z - a.z), hop = Math.max(0, d * 1.1 - Math.max(a.dist, b.dist)) * 0.8;
     this.follow = null; this.ride = null; this.rideOn = false; this.fly = { a, b, t: 0, T: T ?? clamp(0.9 + Math.log10(1 + d / 400) * 0.9, 0.9, 4), hop }; this.goal = { ...b };
   }
-  startFollow(fn: () => THREE.Vector3 | null) { this.follow = fn; this.fly = null; this.followBlend = 0; }
+  startFollow(fn: () => THREE.Vector3 | null) { this.follow = fn; this.ride = null; this.rideOn = false; this.fly = null; this.followBlend = 0; }
   startRide(get: () => { x: number; y: number; z: number; hd: number } | null, opts?: { eye?: number; ahead?: number; drop?: number }) { this.ride = get; this.follow = null; this.fly = null; this.rideOn = false; this.rideH = opts?.eye ?? 4; this.rideAhead = opts?.ahead ?? 300; this.rideDrop = opts?.drop ?? 42; }
   endRide() { if (this.ride) { this.ride = null; this.rideOn = false; this.onFollowLost?.(); } }
   snap(p: Partial<Pose>) {
