@@ -27,9 +27,17 @@ const SQUARES = CITY.labels?.squares ? new RegExp(CITY.labels.squares) : null;
 /** True when this city ships cities/<id>/static/media/preview.mp4. Vite replaces it; a city without the film must not request it. */
 declare const __HAS_PREVIEW__: boolean;
 
-const boot = document.querySelector('.boot') as HTMLElement, ink = boot.querySelector('.ink') as SVGPathElement;
-const prog = (s: string, k: number) => { boot.querySelector('p')!.textContent = s; ink.style.strokeDashoffset = String(1 - Math.min(1, k)); };
-prog('Laying out the streets', 0.06);
+const boot = document.querySelector('.boot') as HTMLElement, ink = boot.querySelector('.ink') as SVGPathElement, bootP = boot.querySelector('p')!;
+const prog = (k: number) => { ink.style.strokeDashoffset = String(1 - Math.min(1, k)); };
+prog(0.06);
+// Loading-screen phrases, shuffled and cycled with an animated ellipsis (0,1,2,3 dots). The city holds the
+// screen long enough to show at least two of them (see the min time in openUp's frame check below).
+const LOADS = (() => { const a = [...(CITY.text?.loading ?? ['Laying out the streets'])]; for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+let bootMsg = 0, bootDots = 0;
+const bootShow = () => { bootP.textContent = LOADS[bootMsg].replace(/[.?!…]+$/, '') + '.'.repeat(bootDots); };
+bootShow();
+const bootDotT = setInterval(() => { bootDots = (bootDots + 1) % 4; bootShow(); }, 420);
+const bootMsgT = setInterval(() => { bootMsg = (bootMsg + 1) % LOADS.length; bootDots = 0; bootShow(); }, 2200);
 /** Shown when the city cannot run here: the still (and the film, when this city ships one), and a way to try anyway. */
 function fallback(why: string, retry: boolean): never {
   const line = __HAS_PREVIEW__ ? why : why.replaceAll('a short film of the city', 'a still of the city').replaceAll('a short film of it', 'a still of it');
@@ -50,8 +58,8 @@ en.setQuality(sess('lost') ? 'mini' : pref('quality', 'auto')); en.post.dof = pr
 const OPENING = isPhone() ? CITY.view.openPhone ?? CITY.view.open : CITY.view.open, OPEN_FROM = { dist: OPENING.dist * 1.22, az: OPENING.az - 16, tilt: OPENING.tilt + 5 };
 // shareable camera in the URL hash
 const hash = /^#([-\d.]+),([-\d.]+),([\d.]+),([-\d.]+),([\d.]+)/.exec(location.hash); en.rig.snap(hash ? { x: +hash[1], z: +hash[2], dist: +hash[3], az: +hash[4], tilt: +hash[5] } : { ...OPENING, ...OPEN_FROM });
-try { await en.city.init((s) => prog(s === 'terrain' ? 'Raising the land' : s, 0.3)); } catch (e) { prog('The city files could not be loaded. Retrying shortly.', 0.06); setTimeout(() => location.reload(), 12000); throw e; }
-prog('Finding everyone', 0.5);
+try { await en.city.init(() => prog(0.3)); } catch (e) { clearInterval(bootDotT); clearInterval(bootMsgT); bootP.textContent = 'The city files could not be loaded. Retrying shortly.'; prog(0.06); setTimeout(() => location.reload(), 12000); throw e; }
+prog(0.5);
 // airfield lighting from city.json runway thresholds; it comes on with the street lamps, and the river reflects it
 const field = airportLights(CITY.airport?.runways, (x, z) => en.city.height(x, z));
 if (field) { en.scene.add(field); en.onFrame.push(() => { field.visible = U.uLamps.value > 0.02; if (field.visible) en.city.lights.push(field); }); }
@@ -107,11 +115,11 @@ let skyT = 0; function sky(dt: number) {
   // representative traffic volume: typical curve by hour, pulled toward observed road speeds when a feed provides them
   const hr = hourIn(clock.now()), i = Math.floor(hr), base = TRAFFIC[i % 24] + (TRAFFIC[(i + 1) % 24] - TRAFFIC[i % 24]) * (hr - i), dow = new Date(clock.now()).getDay(); typical += (base * (dow === 0 || dow === 6 ? 0.78 : 1) - typical) * k; let obs = 0, n = 0; for (const e of live.entities.values()) if (e.kind === 'roadsegment' && typeof e.props.ratio === 'number') { obs += e.props.ratio as number; n++; } U.uTraffic.value = n > 5 ? typical * 0.5 + (1.15 - obs / n) * 0.6 : typical; U.uTrafficOn.value = layer('traffic').on ? 1 : 0; U.uXray.value += (fleet.xray - U.uXray.value) * (1 - Math.exp(-dt * 4)); weather.update(dt, w);
 }
-en.onFrame.push((dt, now) => { clock.tick(dt); sky(dt); fleet.update(now, dt, live.skew); world.update(dt); labels.update(); app.tick(now); if ((en.city.loadedOnce || (now > 6500 && en.city.stats().tiles >= 45)) && !boot.classList.contains('out')) openUp(7); else if (!boot.classList.contains('out')) prog(live.connected ? 'Building the city' : 'Finding everyone', 0.5 + 0.5 * Math.min(1, en.city.stats().tiles / 70)); if (now - skyT > 1500) { skyT = now; const p = en.rig.goal, n = `#${p.x.toFixed(0)},${p.z.toFixed(0)},${p.dist.toFixed(0)},${(((p.az % 360) + 360) % 360).toFixed(0)},${p.tilt.toFixed(0)}`; if (n !== location.hash && !app.ambient && boot.classList.contains('out')) history.replaceState(null, '', n); } });
+en.onFrame.push((dt, now) => { clock.tick(dt); sky(dt); fleet.update(now, dt, live.skew); world.update(dt); labels.update(); app.tick(now); if ((en.city.loadedOnce || (now > 6500 && en.city.stats().tiles >= 45)) && now > 4600 && !boot.classList.contains('out')) openUp(7); else if (!boot.classList.contains('out')) prog(0.5 + 0.5 * Math.min(1, en.city.stats().tiles / 70)); if (now - skyT > 1500) { skyT = now; const p = en.rig.goal, n = `#${p.x.toFixed(0)},${p.z.toFixed(0)},${p.dist.toFixed(0)},${(((p.az % 360) + 360) % 360).toFixed(0)},${p.tilt.toFixed(0)}`; if (n !== location.hash && !app.ambient && boot.classList.contains('out')) history.replaceState(null, '', n); } });
 // Dismissing the loading screen and landing the opening view are one step. When tiles are slow, the 15 s
 // fallback used to drop the screen alone, leaving the camera at its pulled-back start and the welcome unshown.
 function openUp(flySeconds: number) {
-  boot.classList.add('out'); setTimeout(() => boot.remove(), 1400);
+  clearInterval(bootDotT); clearInterval(bootMsgT); boot.classList.add('out'); setTimeout(() => boot.remove(), 1400);
   if (!hash) en.rig.flyTo(OPENING, flySeconds);
   // The card used to wait out the opening flight (5.2 s, 2.5 s on a shared view). WebKit showed nothing until that timer fired.
   app.welcome();

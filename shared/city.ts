@@ -120,6 +120,8 @@ export interface City {
     omitSources?: string[];
     /** a short note after a layer name, by layer id */
     layerNotes?: Record<string, string>;
+    /** loading-screen phrases, cycled (with an animated ellipsis) while the city builds; falls back to one default */
+    loading?: string[];
     /** first sentence of the welcome card, ending with a space; the Tap/Click sentence stays after it */
     welcome?: string;
     /** replaces "{tap} one to ride along."; `{tap}` becomes Tap or Click */
