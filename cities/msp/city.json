@@ -62,6 +62,10 @@
     ["Fort Snelling", { "x": -79, "z": 7479, "dist": 3400, "az": 45, "tilt": 30 }],
     ["Whole city", { "x": 0, "z": 0, "dist": 39600, "az": 0, "tilt": 50 }]
   ],
+  "domes": [
+    { "name": "Minnesota State Capitol", "kind": "capitol", "x": 6139, "z": 522 },
+    { "name": "Cathedral of Saint Paul", "kind": "cathedral", "x": 5586, "z": 1522 }
+  ],
   "look": {
     "ground": {
       "land": "#dcd7c8",
