@@ -131,7 +131,7 @@ export class App {
       const ago = a?.newest ? fAgo(now - a.newest) : '';
       const touring = this.tourName === l.name;
       return h('button', { class: 'nr nrv' + (touring ? ' touring' : '') + (l.on ? '' : ' off'), style: `--c:${l.color}`, 'aria-pressed': String(touring), title: touring ? `Touring ${l.name} — click to stop` : `Tour the ${l.name.toLowerCase()}${c ? ` (${c})` : ' — none nearby'}` + (ago ? ' · updated ' + ago + ' ago' : ''), onclick: () => { if (c || touring) this.tourCategory(l.kinds ?? [], l.name); } },
-        svg(iconPath(l.icon), 15), h('span', { class: 'nn' }, l.name), h('b', { class: 'nc' }, c.toLocaleString()), h('i', { class: 'hd ' + hc }), h('span', { class: 'bdg b-' + badge }, badge === 'none' ? '—' : badge.toUpperCase()), h('i', { class: 'tourdot' }, svg(touring ? I.pause : I.play, 11)));
+        svg(iconPath(l.icon), 15), h('span', { class: 'nn' }, l.name), h('b', { class: 'nc' }, c.toLocaleString()), h('i', { class: 'hd ' + hc }), h('span', { class: 'bdg b-' + badge }, badge === 'none' ? '—' : badge.toUpperCase()), h('i', { class: 'tourdot' }, svg(touring ? I.pause : I.play, 11), h('em', {}, touring ? 'Stop' : 'Tour')));
     });
     // MnDOT 511 incidents (an event layer), shown only where the feed runs
     const h511 = this.live.health.get('mndot511');
@@ -157,11 +157,9 @@ export class App {
     const lt = layer('traffic');
     rows.push(h('button', { class: 'nr' + (lt.on ? '' : ' off'), style: `--c:${lt.color}`, 'aria-pressed': String(lt.on), title: 'Simulated street traffic — turn the ambient cars ' + (lt.on ? 'off' : 'on'), onclick: () => { lt.on = !lt.on; this.layerChange(); this.renderLegend(); this.renderTicker(); } },
       svg(iconPath('car'), 15), h('span', { class: 'nn' }, lt.name), h('b', { class: 'nc' }, '—'), h('i', { class: 'hd off' }), h('span', { class: 'bdg b-sim' }, 'SIM'), h('i', { class: 'tourdot' })));
-    const total = [...agg.values()].reduce((s, a) => s + a.c, 0);
-    const srcLive = [...this.live.health.values()].filter((x) => x.state === 'ok').length;
     this.nocEl.replaceChildren(...([
-      h('button', { class: 'noch', 'aria-expanded': String(this.nocOpen), onclick: () => { this.nocOpen = !this.nocOpen; put('noc', this.nocOpen); this.renderLegend(); } }, h('span', { class: 'dot' + (this.online && this.live.connected ? '' : ' off') }), 'Live Now', h('b', {}, total.toLocaleString(), h('em', {}, ' Moving · ' + srcLive + ' Live')), h('i')),
-      this.nocOpen ? h('div', { class: 'nocb' }, ...rows) : null].filter(Boolean) as Node[]));
+      h('button', { class: 'noch', 'aria-expanded': String(this.nocOpen), onclick: () => { this.nocOpen = !this.nocOpen; put('noc', this.nocOpen); this.renderLegend(); } }, h('span', { class: 'dot' + (this.online && this.live.connected ? '' : ' off') }), 'Live Now', h('i')),
+      this.nocOpen ? h('div', { class: 'nocb' }, h('div', { class: 'nochdr', 'aria-hidden': 'true' }, h('i'), h('i'), h('span', {}, 'On Map'), h('i'), h('span', {}, 'Status'), h('i')), ...rows) : null].filter(Boolean) as Node[]));
     this.disc.hidden = !layer('traffic').on;
   }
   // ------------------------------------------------------------ ticker (bottom strip)
