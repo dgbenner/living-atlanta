@@ -136,7 +136,7 @@ export class CameraRig {
         this.goal.tilt = clamp(this.goal.tilt + dy * 0.06, 12, 89); this.pinch = d; this.pinchAng = ang; this.keep(); return;
       }
       if (this.moved < 4) return; p.x = e.clientX; p.y = e.clientY;
-      if (this.mode === 'look') { if (this.ride) { this.rideYaw -= dx * 0.24; this.ridePitch = clamp(this.ridePitch - dy * 0.22, this.ridePMin - this.rideBaseP, this.ridePMax - this.rideBaseP); } }
+      if (this.mode === 'look') { if (this.ride) { this.rideYaw -= dx * 0.13; this.ridePitch = clamp(this.ridePitch - dy * 0.12, this.ridePMin - this.rideBaseP, this.ridePMax - this.rideBaseP); } }
       else if (this.mode === 'rot') { this.user(true); this.goal.az -= dx * 0.28; this.goal.tilt = clamp(this.goal.tilt + dy * 0.2, 12, 89); }
       else if (this.mode === 'pan') {
         // measured on the level the drag started at: re-sampling the terrain under the cursor on every move made the

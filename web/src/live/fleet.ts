@@ -174,7 +174,7 @@ export class Fleet {
     }
     for (const b of this.batch.values()) b.flush(); for (const a of [dp, dc]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.dotN * a.itemSize); a.needsUpdate = this.dotN > 0; } this.dots.geometry.setDrawRange(0, this.dotN); this.dots.visible = this.dotN > 0; for (const a of [tp, tc]) { a.clearUpdateRanges(); a.addUpdateRange(0, tn * a.itemSize); a.needsUpdate = tn > 0; } this.trailMesh.geometry.setDrawRange(0, tn); this.trailMesh.visible = tn > 0; this.wake.count = this.wakeN; this.wake.visible = this.wakeN > 0; this.wake.instanceMatrix.needsUpdate = this.wakeN > 0; this.shadow.count = this.shadowN; this.shadow.visible = this.shadowN > 0; this.shadow.instanceMatrix.needsUpdate = this.shadowN > 0;
     const selT = this.selected ? this.tracks.get(this.selected) : null;
-    if (selT) { const scr = this.scaleOf(selT, mpp), r = Math.max(10, MODELS[selT.model].len * scr * 1.7); this.E.set(0, 0, 0); this.Q.setFromEuler(this.E); this.V.set(selT.x, selT.y + 0.5, selT.z); this.S.set(r, 1, r); this.M.compose(this.V, this.Q, this.S); this.ring.matrix.copy(this.M); this.ring.matrixWorldNeedsUpdate = true; this.ring.visible = true; } else this.ring.visible = false;
+    if (selT && !this.hidden.has(selT.e.id)) { const scr = this.scaleOf(selT, mpp), r = Math.max(10, MODELS[selT.model].len * scr * 1.7); this.E.set(0, 0, 0); this.Q.setFromEuler(this.E); this.V.set(selT.x, selT.y + 0.5, selT.z); this.S.set(r, 1, r); this.M.compose(this.V, this.Q, this.S); this.ring.matrix.copy(this.M); this.ring.matrixWorldNeedsUpdate = true; this.ring.visible = true; } else this.ring.visible = false;
   }
   /** Multi-car trains bend along the track. */
   private consist(t: Track, sc: number, sel: number, ghost: boolean) {
