@@ -77,7 +77,7 @@ export class App {
   underground(on: boolean) { this.fleet.xray = on ? 1 : 0; this.say(on ? 'Underground view' : 'Surface view'); }
   // Compass rose: the dial shows where north is; drag it like a knob to turn the view, double-click to face north.
   private setupCompass() {
-    this.cmp.innerHTML = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="cmp-ring" cx="0" cy="0" r="45"/><g class="cmp-dial"><polygon class="cmp-n" points="0,-44 -7.5,-26 7.5,-26"/><polygon class="cmp-s" points="0,44 -7.5,26 7.5,26"/><text class="cmp-l cmp-nl" x="0" y="-13">N</text><text class="cmp-l" x="0" y="20">S</text><text class="cmp-l" x="20" y="4">E</text><text class="cmp-l" x="-20" y="4">W</text></g></svg>';
+    this.cmp.innerHTML = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="cmp-ring" cx="0" cy="0" r="45"/><g class="cmp-dial"><polygon class="cmp-n" points="0,-40 -6,-29 6,-29"/><polygon class="cmp-s" points="0,40 -6,29 6,29"/><text class="cmp-l cmp-nl" x="0" y="-13">N</text><text class="cmp-l" x="0" y="16">S</text><text class="cmp-l" x="20" y="4">E</text><text class="cmp-l" x="-20" y="4">W</text></g></svg>';
     this.cmpDial = this.cmp.querySelector('.cmp-dial');
     const rig = this.en.rig; let dragging = false, a0 = 0, az0 = 0;
     const centre = (): [number, number] => { const r = this.cmp.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
@@ -106,7 +106,8 @@ export class App {
     // One real-feed headline, events first: active NWS/emergency alert, then an FAA ground-stop/delay. Never invented.
     const live = [...this.live.events.values()].filter((e) => this.world.isLive(e, t) && (!e.end || e.end > t) && !(e.start && e.start > t));
     const pick = live.filter((e) => e.kind === 'weather-alert' || e.kind === 'emergency-alert').sort((a, b) => b.severity - a.severity)[0] ?? live.filter((e) => e.kind === 'flight-delay').sort((a, b) => b.severity - a.severity)[0];
-    const msg = pick ? pick.title + (pick.end ? ' · until ' + fTime(pick.end) : '') : '';
+    const dt = pick ? t - (pick.start ?? pick.t) : 0;
+    const msg = pick ? pick.title + (pick.end ? ' · until ' + fTime(pick.end) : '') + (dt > 60000 ? ' · ' + ago(dt) + ' ago' : '') : '';
     this.sumEl.replaceChildren(...(msg ? [h('b', { class: 'alk' }, 'Alert:'), ' ' + msg] : []));
     this.sumEl.hidden = !msg; if (pick) this.sumEl.className = 'now sev' + Math.min(3, pick.severity);
   }
@@ -131,7 +132,7 @@ export class App {
       const ago = a?.newest ? fAgo(now - a.newest) : '';
       const touring = this.tourName === l.name;
       return h('button', { class: 'nr nrv' + (touring ? ' touring' : '') + (l.on ? '' : ' off'), style: `--c:${l.color}`, 'aria-pressed': String(touring), title: touring ? `Touring ${l.name} — click to stop` : `Tour the ${l.name.toLowerCase()}${c ? ` (${c})` : ' — none nearby'}` + (ago ? ' · updated ' + ago + ' ago' : ''), onclick: () => { if (c || touring) this.tourCategory(l.kinds ?? [], l.name); } },
-        svg(iconPath(l.icon), 15), h('span', { class: 'nn' }, l.name), h('b', { class: 'nc' }, c.toLocaleString()), h('i', { class: 'hd ' + hc }), h('span', { class: 'bdg b-' + badge }, badge === 'none' ? '—' : badge.toUpperCase()), h('i', { class: 'tourdot' }, svg(touring ? I.pause : I.play, 11), h('em', {}, touring ? 'Stop' : 'Tour')));
+        svg(iconPath(l.icon), 15), h('span', { class: 'nn' }, l.name), h('b', { class: 'nc' }, c.toLocaleString()), h('i', { class: 'hd ' + hc }), h('span', { class: 'bdg b-' + badge }, badge === 'none' ? '—' : badge.toUpperCase()), h('i', { class: 'tourdot' + (c || touring ? '' : ' dim') }, svg(touring ? I.pause : I.play, 11), h('em', {}, touring ? 'Stop' : 'Tour')));
     });
     // MnDOT 511 incidents (an event layer), shown only where the feed runs
     const h511 = this.live.health.get('mndot511');
