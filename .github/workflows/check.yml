@@ -12,7 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # every folder under cities/ with a city.json is checked, so a fork's own city is covered without editing this file
+  # every folder under cities/ with a city.json is checked, except the upstream reference cities (dc, boston,
+  # seattle) which are kept only as test fixtures; a fork's own city is covered without editing this file
   cities:
     runs-on: ubuntu-latest
     outputs:
@@ -20,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: find
-        run: echo "list=$(ls cities/*/city.json | sed 's#cities/\(.*\)/city.json#\1#' | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+        run: echo "list=$(ls cities/*/city.json | sed 's#cities/\(.*\)/city.json#\1#' | grep -vxE 'dc|boston|seattle' | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
 
   city:
     name: ${{ matrix.city }} (node ${{ matrix.node }})
@@ -31,10 +32,6 @@ jobs:
       matrix:
         city: ${{ fromJSON(needs.cities.outputs.list) }}
         node: [22]
-        include:
-          # the oldest Node the build tools accept (Vite needs 20.19)
-          - city: boston
-            node: '20.19'
     env:
       CITY: ${{ matrix.city }}
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1

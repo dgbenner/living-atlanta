@@ -1,8 +1,13 @@
 # Deploying
 
-## Living DC (Fly.io — recommended)
+## Fly.io (recommended)
 
-Follow **[`cities/dc/DEPLOY.md`](../cities/dc/DEPLOY.md)**. The **owner** creates the Fly app, volume, and `fly secrets` once; **`FLY_API_TOKEN`** in GitHub (also once) turns on **auto-deploy on merge to `main`** after `check` passes. The repo ships `fly.toml` only (`living-dc`, `iad`, 1× shared CPU, 1 GB RAM, volume `living_dc_data` at `/data`). Feed secret **names** for DC are in [`cities/dc/DEPLOY.md`](../cities/dc/DEPLOY.md) and [`.env.example`](../.env.example) — not Boston-only keys (`MBTA_API_KEY`, etc.).
+Each city is its own Fly app, built from the shared `web/` + `server/` code with `CITY` set at build time. The repo ships one config per city:
+
+- **Minneapolis–St. Paul** — `fly deploy -c fly.msp.toml` (`living-msp`, `iad`, volume `living_msp_data` at `/data`).
+- **Atlanta** — `fly deploy -c fly.atlanta.toml` (`living-atlanta`).
+
+The **owner** creates each Fly app, volume, and `fly secrets` once, then deploys with the matching `-c` config. There is no default `fly.toml` and no auto-deploy workflow — deploys are run explicitly per city. Feed secret **names** are in each city's folder and in [`.env.example`](../.env.example).
 
 ## What it needs (measured)
 
