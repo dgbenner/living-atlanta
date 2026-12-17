@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dome Lab — Living MSP landmarks</title>
+<style>
+  :root { --bg:#0d1116; --ink:#f2eee5; --dim:#f2eee5a8; --faint:#f2eee566; }
+  * { margin:0; box-sizing:border-box; }
+  html,body { height:100%; background:var(--bg); color:var(--ink); font:14px/1.4 'Instrument Sans',system-ui,sans-serif; overflow:hidden; }
+  #c { position:fixed; inset:0; display:block; }
+  .hud { position:fixed; left:20px; top:18px; pointer-events:none; text-shadow:0 1px 10px #000a; }
+  .hud h1 { font:700 15px/1.2 system-ui; letter-spacing:.14em; text-transform:uppercase; }
+  .hud p { color:var(--dim); font-size:12.5px; margin-top:5px; max-width:360px; }
+  .names { position:fixed; left:0; right:0; bottom:26px; display:flex; justify-content:center; gap:16vw; pointer-events:none; text-shadow:0 1px 10px #000a; }
+  .names b { display:block; font:600 14px system-ui; }
+  .names span { color:var(--faint); font-size:12px; }
+  .names div { text-align:center; }
+  .panel { position:fixed; right:18px; top:18px; background:#15191ee6; border-radius:11px; padding:10px 12px; font-size:12.5px; color:var(--dim); }
+  .panel label { display:flex; align-items:center; gap:8px; padding:3px 0; cursor:pointer; }
+  .panel input { accent-color:#e9c98c; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <h1>Dome Lab</h1>
+  <p>Prototypes for two St. Paul landmarks, built from a half-sphere. Drag to orbit, scroll to zoom. If the look is right, these go into the MSP map as landmarks.</p>
+</div>
+<div class="names">
+  <div><b>Minnesota State Capitol</b><span>white marble dome · ~67 m</span></div>
+  <div><b>Cathedral of Saint Paul</b><span>copper dome · ~56 m</span></div>
+</div>
+<div class="panel">
+  <label><input type="checkbox" id="spin" checked> slow spin</label>
+  <label><input type="checkbox" id="night" checked> night light</label>
+  <label><input type="checkbox" id="ribs" checked> dome ribs</label>
+</div>
+<script type="module">
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import { OrbitControls } from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0d1116');
+scene.fog = new THREE.Fog('#0d1116', 220, 520);
+
+const cam = new THREE.PerspectiveCamera(42, 1, 0.5, 2000);
+cam.position.set(70, 78, 150);
+const controls = new OrbitControls(cam, canvas);
+controls.target.set(0, 34, 0); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
+
+// ---- lights ----
+const key = new THREE.DirectionalLight('#ffd9a8', 1.15); key.position.set(-80, 120, 60);
+const fill = new THREE.DirectionalLight('#8fa6c9', 0.5); fill.position.set(90, 50, -40);
+const amb = new THREE.HemisphereLight('#43506b', '#0a0d12', 0.75);
+scene.add(key, fill, amb);
+
+// ground
+const ground = new THREE.Mesh(new THREE.CircleGeometry(600, 64), new THREE.MeshStandardMaterial({ color:'#11161d', roughness:1, metalness:0 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.2; scene.add(ground);
+
+const MAT = (hex, rough=0.7, metal=0.05, emissive='#000', ei=0) => new THREE.MeshStandardMaterial({ color:hex, roughness:rough, metalness:metal, emissive, emissiveIntensity:ei, flatShading:false });
+
+/** A half-sphere dome on a drum, with optional ribs and a lantern cupola. */
+function dome({ baseR, baseH, drumR, drumH, domeR, domeColor, stone, columns, lanternGold }) {
+  const g = new THREE.Group();
+  const stoneMat = MAT(stone, 0.82, 0.02);
+  // base block
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(baseR, baseR * 1.04, baseH, 40), stoneMat);
+  base.position.y = baseH / 2; g.add(base);
+  // drum (the cylinder the dome sits on)
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(drumR, drumR * 1.03, drumH, 48), stoneMat);
+  drum.position.y = baseH + drumH / 2; g.add(drum);
+  // colonnade around the drum
+  if (columns) {
+    const n = 24, cr = drumR * 1.02;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, col = new THREE.Mesh(new THREE.CylinderGeometry(drumR * 0.045, drumR * 0.05, drumH * 0.92, 10), stoneMat);
+      col.position.set(Math.cos(a) * cr, baseH + drumH / 2, Math.sin(a) * cr); g.add(col);
+    }
+    // entablature ring on top of the columns
+    const ent = new THREE.Mesh(new THREE.TorusGeometry(cr, drumR * 0.055, 8, 48), stoneMat);
+    ent.rotation.x = Math.PI / 2; ent.position.y = baseH + drumH * 0.98; g.add(ent);
+  }
+  // the dome: a half sphere
+  const yDome = baseH + drumH;
+  const d = new THREE.Mesh(new THREE.SphereGeometry(domeR, 48, 28, 0, Math.PI * 2, 0, Math.PI / 2), MAT(domeColor, 0.55, domeColor === '#e9e4d6' ? 0.04 : 0.35));
+  d.position.y = yDome; g.add(d);
+  // ribs on the dome (meridian lines)
+  if (window.__ribs !== false) {
+    const ribN = 16, ribMat = MAT(stone, 0.7, 0.05);
+    for (let i = 0; i < ribN; i++) {
+      const a = (i / ribN) * Math.PI * 2;
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(domeR * 1.004, domeR * 0.013, 6, 24, Math.PI / 2), ribMat);
+      rib.position.y = yDome; rib.rotation.y = a; g.add(rib);
+    }
+    g.userData.ribs = g.children.slice(-ribN);
+  }
+  // base ring where dome meets drum
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(domeR * 1.0, domeR * 0.03, 8, 48), stoneMat);
+  ring.rotation.x = Math.PI / 2; ring.position.y = yDome; g.add(ring);
+  // lantern / cupola on top
+  const lanMat = lanternGold ? MAT('#d9b25a', 0.4, 0.6, '#d9b25a', 0.25) : MAT(domeColor, 0.5, 0.35);
+  const lanH = domeR * 0.34;
+  const lan = new THREE.Mesh(new THREE.CylinderGeometry(domeR * 0.17, domeR * 0.2, lanH, 16), lanMat);
+  lan.position.y = yDome + domeR + lanH / 2 - 1; g.add(lan);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(domeR * 0.2, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), lanMat);
+  cap.position.y = yDome + domeR + lanH - 1; g.add(cap);
+  const finial = new THREE.Mesh(new THREE.SphereGeometry(domeR * 0.05, 12, 10), MAT('#d9b25a', 0.3, 0.7, '#d9b25a', 0.4));
+  finial.position.y = yDome + domeR + lanH + domeR * 0.12 - 1; g.add(finial);
+  return g;
+}
+
+// Minnesota State Capitol — white marble, slender ribbed dome, colonnade, gold finial
+const capitol = dome({ baseR: 30, baseH: 10, drumR: 20, drumH: 20, domeR: 20, domeColor: '#e9e4d6', stone: '#dcd7c8', columns: true, lanternGold: true });
+capitol.position.x = -48; scene.add(capitol);
+
+// Cathedral of Saint Paul — broad copper-green dome on a heavier drum
+const cathedral = dome({ baseR: 34, baseH: 16, drumR: 24, drumH: 16, domeR: 26, domeColor: '#74a98e', stone: '#c9bfa8', columns: false, lanternGold: false });
+cathedral.position.x = 52; scene.add(cathedral);
+
+// ---- ui toggles ----
+const $ = id => document.getElementById(id);
+let spin = true;
+$('spin').onchange = e => spin = e.target.checked;
+$('night').onchange = e => { const on = e.target.checked; scene.background.set(on ? '#0d1116' : '#9fb0c0'); scene.fog.color.set(on ? '#0d1116' : '#9fb0c0'); amb.intensity = on ? 0.75 : 1.1; key.intensity = on ? 1.15 : 1.4; };
+function setRibs(on) { for (const grp of [capitol, cathedral]) (grp.userData.ribs || []).forEach(r => r.visible = on); }
+$('ribs').onchange = e => setRibs(e.target.checked);
+
+addEventListener('resize', size); function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } size();
+renderer.setAnimationLoop((t) => {
+  if (spin) { capitol.rotation.y = cathedral.rotation.y = t * 0.00015; }
+  controls.update();
+  renderer.render(scene, cam);
+});
+</script>
+</body>
+</html>
