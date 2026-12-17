@@ -112,7 +112,10 @@ export class Fleet {
   clear() { this.tracks.clear(); }
   pos(id: string): THREE.Vector3 | null { const t = this.tracks.get(id); return t ? new THREE.Vector3(t.x, t.y, t.z) : null; }
   ridePose(id: string) { const t = this.tracks.get(id); return t ? { x: t.x, y: t.y, z: t.z, hd: t.hd } : null; }
-  private b(k: string, ghost: boolean) { const key = k + (ghost ? '!' : ''); let b = this.batch.get(key); if (!b) this.batch.set(key, (b = new Batch(MODELS[k].geo, ghost, this.group, (o) => this.en.casters.push(o)))); return b; }
+  // Vehicles are drawn exaggerated so they stay legible when the view widens; a real sun-cast shadow would be
+  // exaggerated too (giant dark shapes in Flyover). So vehicles don't cast into the shadow pass — aircraft get a
+  // modest ground blob instead (below), and ground vehicles sit on the road without one.
+  private b(k: string, ghost: boolean) { const key = k + (ghost ? '!' : ''); let b = this.batch.get(key); if (!b) this.batch.set(key, (b = new Batch(MODELS[k].geo, ghost, this.group, () => {}))); return b; }
   /** visual exaggeration so miniatures stay legible as the view widens */
   scaleOf(t: Track, mpp: number): number { const L = t.kind === 'vessel' ? Math.max(8, Number(t.e.props.length) || 20) : MODELS[t.model].len, air = t.kind === 'aircraft' || t.kind === 'helicopter'; const px = air ? (t.model === 'ga' || t.model === 'heli' ? 34 : 55) : t.kind === 'ferry' ? 36 : t.kind === 'vessel' ? 29 : t.kind === 'bus' || t.kind === 'shuttle' ? 31 : t.kind === 'commuter' || t.kind === 'amtrak' ? 43 : 38; return Math.max(air ? 1 : 2.2, Math.min((px * mpp) / L, air ? 115 : 53)); }
   /** The selected bus's baked route, drawn only while it is selected. Rail lines stay as they are. */
