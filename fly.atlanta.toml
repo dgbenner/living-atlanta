@@ -51,6 +51,7 @@ primary_region = 'iad'
     path = '/healthz'
 
 [[vm]]
-  memory = '1gb'
+  # 2 GB: Atlanta runs ~60 feed adapters; the MARTA static-GTFS parse plus the rest exceeded 1 GB (OOM loop).
+  memory = '2gb'
   cpu_kind = 'shared'
   cpus = 1
