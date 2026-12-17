@@ -10,6 +10,7 @@ import { U } from './engine/env.ts';
 import { applySky, phenology } from './engine/sky.ts';
 import { Weather } from './engine/weather.ts';
 import { airportLights } from './engine/airport.ts';
+import { addCityDomes } from './engine/domes.ts';
 import { Live } from './live/store.ts';
 import { Fleet } from './live/fleet.ts';
 import { World } from './live/world.ts';
@@ -54,6 +55,7 @@ prog('Finding everyone', 0.5);
 // airfield lighting from city.json runway thresholds; it comes on with the street lamps, and the river reflects it
 const field = airportLights(CITY.airport?.runways, (x, z) => en.city.height(x, z));
 if (field) { en.scene.add(field); en.onFrame.push(() => { field.visible = U.uLamps.value > 0.02; if (field.visible) en.city.lights.push(field); }); }
+let domesAdded = false; en.onFrame.push(() => { if (!domesAdded && en.city.heightData) { domesAdded = true; addCityDomes(en.scene, (x, z) => en.city.height(x, z)); } });
 const live = new Live(), fleet = new Fleet(en), world = new World(en, live, fleet), weather = new Weather(en), labels = new Labels(en), clock = new Clock(live, fleet, world); world.time = () => clock.now();
 document.body.insertBefore(labels.el, document.getElementById('ui')); labels.on = pref('labels', true);
 const LAB = CITY.look?.labels; if (LAB?.ink) { document.body.classList.add('city-labels'); const st = document.documentElement.style; st.setProperty('--label-ink', LAB.ink); if (LAB.halo) st.setProperty('--label-halo', LAB.halo); }

@@ -69,6 +69,8 @@ export interface City {
   view: { open: Pose; openPhone?: Pose };
   /** saved views offered under Places */
   places?: [string, Partial<Pose>][];
+  /** procedural landmark domes seated on the terrain (e.g. a capitol, a cathedral); not baked */
+  domes?: { name: string; kind: string; x?: number; z?: number; lat?: number; lon?: number; rot?: number }[];
   /**
    * Neighborhoods for the Places panel, in the bake frame (x east, y north, metres).
    * When set, they replace the single baked area in that panel. Each name is a place in the published tiles.
