@@ -101,7 +101,7 @@ export class App {
     // One real-feed headline, events first: active NWS/emergency alert, then an FAA ground-stop/delay. Never invented.
     const live = [...this.live.events.values()].filter((e) => this.world.isLive(e, t) && (!e.end || e.end > t) && !(e.start && e.start > t));
     const pick = live.filter((e) => e.kind === 'weather-alert' || e.kind === 'emergency-alert').sort((a, b) => b.severity - a.severity)[0] ?? live.filter((e) => e.kind === 'flight-delay').sort((a, b) => b.severity - a.severity)[0];
-    const txt = pick ? pick.title + (pick.end ? ' · until ' + fTime(pick.end) : '') : '';
+    const txt = pick ? 'Alert: ' + pick.title + (pick.end ? ' · until ' + fTime(pick.end) : '') : '';
     this.sumEl.textContent = txt; this.sumEl.hidden = !txt; if (pick) this.sumEl.className = 'now sev' + Math.min(3, pick.severity);
   }
   private renderStatus() { const hs = [...this.live.health.values()].filter((x) => x.state !== 'dormant'), bad = hs.filter((x) => x.state === 'error' || x.state === 'stale').length, s = this.status; s.className = 'status ' + (!this.online || !this.live.connected ? 'off' : bad > hs.length * 0.25 ? 'warn' : 'ok'); const mv = [...this.fleet.tracks.values()].length; s.replaceChildren(h('i'), !this.online ? 'Offline · Sources Stale' : !this.live.connected ? 'Reconnecting…' : `${mv.toLocaleString()} Moving · ${hs.filter((x) => x.state === 'ok').length} Sources Live${layer('traffic').on ? ' · ' + (TEXT.trafficNote ?? 'street cars simulated') : ''}`); }
