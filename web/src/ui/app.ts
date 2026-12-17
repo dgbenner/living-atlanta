@@ -124,7 +124,8 @@ export class App {
       a.c++; if (tr.e.t > a.newest) a.newest = tr.e.t; a.srcs.add(tr.e.source); a.basis.set(tr.e.basis, (a.basis.get(tr.e.basis) ?? 0) + 1);
     }
     // show vehicle layers that are carrying something now, plus the always-relevant ones so the panel never empties
-    const rows = LAYERS.filter((l) => l.kinds?.some((k) => MOVING.has(k)) && (agg.get(l.id)?.c || ['rail', 'bus', 'air'].includes(l.id))).map((l) => {
+    const ORDER = ['air', 'bus', 'rail', 'commuter', 'sea']; // Live Now reading order: aircraft, buses, rail (METRO/MARTA), then the rest
+    const rows = LAYERS.filter((l) => l.kinds?.some((k) => MOVING.has(k)) && (agg.get(l.id)?.c || ['rail', 'bus', 'air'].includes(l.id))).sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99)).map((l) => {
       const a = agg.get(l.id), c = a?.c ?? 0;
       const basis = a ? [...a.basis.entries()].sort((x, y) => y[1] - x[1])[0]?.[0] : undefined;
       const badge = !c ? 'none' : basis === 'scheduled' ? 'sched' : basis === 'simulated' ? 'sim' : 'live';
