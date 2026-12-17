@@ -112,6 +112,9 @@ export class CameraRig {
   goal: Pose = { ...this.pose };
   focus = new THREE.Vector3(); private focusY = 10;
   follow: (() => THREE.Vector3 | null) | null = null;
+  // first-person ride: eye at the vehicle, looking forward along its heading (the vehicle itself is hidden)
+  ride: (() => { x: number; y: number; z: number; hd: number } | null) | null = null;
+  private rideEye = new THREE.Vector3(); private rideHd = 0; private rideOn = false; private rideH = 4; private rideAhead = 300; private rideDrop = 42;
   onUser: (() => void) | null = null; onFollowLost: (() => void) | null = null;
   private fly: { a: Pose; b: Pose; t: number; T: number; hop: number } | null = null;
   private ptr = new Map<number, { x: number; y: number }>(); private mode: 'pan' | 'rot' | null = null; private grab: THREE.Vector3 | null = null; private pinch = 0; private pinchAng = 0; private vel = { x: 0, z: 0 }; private moved = 0; private grabY = 0;
@@ -163,7 +166,7 @@ export class CameraRig {
     addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase())); addEventListener('blur', () => this.keys.clear());
   }
   get wasDrag() { return this.moved > 6; }
-  private user(keepFollow = false) { this.fly = null; this.drift = 0; if (!keepFollow && this.follow) { this.follow = null; this.onFollowLost?.(); } this.onUser?.(); }
+  private user(keepFollow = false) { this.fly = null; this.drift = 0; if (this.ride) { this.ride = null; this.rideOn = false; this.onFollowLost?.(); } if (!keepFollow && this.follow) { this.follow = null; this.onFollowLost?.(); } this.onUser?.(); }
   private keep() { const c = containFocus(this.goal.x, this.goal.z, this.goal.dist, this.goal.tilt, this.goal.az, this.cam.aspect || 1); this.goal.x = c.x; this.goal.z = c.z; this.goal.dist = c.dist; }
   ray(cx: number, cy: number) { const r = this.el.getBoundingClientRect(), v = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(v, this.cam); return rc.ray; }
   private rayGround(cx: number, cy: number) { return this.groundAt(this.ray(cx, cy), new THREE.Vector3()); }
@@ -173,9 +176,11 @@ export class CameraRig {
     const a = { ...this.pose }, b = { ...this.goal, ...p }; b.az = a.az + ((((b.az - a.az) % 360) + 540) % 360) - 180;
     const c = containFocus(b.x, b.z, b.dist, b.tilt, b.az, this.cam.aspect || 1); b.x = c.x; b.z = c.z; b.dist = c.dist;
     const d = Math.hypot(b.x - a.x, b.z - a.z), hop = Math.max(0, d * 1.1 - Math.max(a.dist, b.dist)) * 0.8;
-    this.follow = null; this.fly = { a, b, t: 0, T: T ?? clamp(0.9 + Math.log10(1 + d / 400) * 0.9, 0.9, 4), hop }; this.goal = { ...b };
+    this.follow = null; this.ride = null; this.rideOn = false; this.fly = { a, b, t: 0, T: T ?? clamp(0.9 + Math.log10(1 + d / 400) * 0.9, 0.9, 4), hop }; this.goal = { ...b };
   }
   startFollow(fn: () => THREE.Vector3 | null) { this.follow = fn; this.fly = null; this.followBlend = 0; }
+  startRide(get: () => { x: number; y: number; z: number; hd: number } | null, opts?: { eye?: number; ahead?: number; drop?: number }) { this.ride = get; this.follow = null; this.fly = null; this.rideOn = false; this.rideH = opts?.eye ?? 4; this.rideAhead = opts?.ahead ?? 300; this.rideDrop = opts?.drop ?? 42; }
+  endRide() { if (this.ride) { this.ride = null; this.rideOn = false; this.onFollowLost?.(); } }
   snap(p: Partial<Pose>) {
     Object.assign(this.pose, p); Object.assign(this.goal, p); this.fly = null;
     const c = containFocus(this.pose.x, this.pose.z, this.pose.dist, this.pose.tilt, this.pose.az, this.cam.aspect || 1);
@@ -188,6 +193,24 @@ export class CameraRig {
   }
   update(dt: number) {
     const g = this.goal, p = this.pose;
+    if (this.ride) {
+      const v = this.ride();
+      if (!v) { this.ride = null; this.rideOn = false; this.onFollowLost?.(); }
+      else {
+        const eyeY = v.y + this.rideH;
+        if (!this.rideOn) { this.rideHd = v.hd; this.rideEye.set(v.x, eyeY, v.z); this.rideOn = true; }
+        const dh = ((((v.hd - this.rideHd) % 360) + 540) % 360) - 180; this.rideHd += dh * (1 - Math.exp(-dt * 2.5));
+        const ke = 1 - Math.exp(-dt * 6);
+        this.rideEye.x += (v.x - this.rideEye.x) * ke; this.rideEye.y += (eyeY - this.rideEye.y) * ke; this.rideEye.z += (v.z - this.rideEye.z) * ke;
+        const h = (this.rideHd * Math.PI) / 180, fx = Math.sin(h), fz = -Math.cos(h);
+        this.focus.set(this.rideEye.x + fx * this.rideAhead, this.rideEye.y - this.rideDrop, this.rideEye.z + fz * this.rideAhead);
+        this.cam.position.copy(this.rideEye); this.cam.up.set(0, 1, 0); this.cam.lookAt(this.focus);
+        this.cam.near = 2; this.cam.far = 24000; this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(true);
+        // keep the orbit pose under the view so leaving the ride hands off without a jump
+        p.x = g.x = this.focus.x; p.z = g.z = this.focus.z; p.az = g.az = ((this.rideHd % 360) + 360) % 360; p.tilt = g.tilt = 14; p.dist = g.dist = this.rideAhead; this.focusY = this.focus.y;
+        return;
+      }
+    }
     if (this.keys.size) {
       const K = (k: string) => this.keys.has(k), s = g.dist * 0.42 * dt, a = (g.az * Math.PI) / 180, fw = (K('arrowup') || K('w') ? 1 : 0) - (K('arrowdown') || K('s') ? 1 : 0), rt = (K('arrowright') || K('d') ? 1 : 0) - (K('arrowleft') || K('a') ? 1 : 0);
       if (fw || rt) { this.user(); g.x += (Math.sin(a) * fw + Math.cos(a) * rt) * s; g.z += (-Math.cos(a) * fw + Math.sin(a) * rt) * s; }
