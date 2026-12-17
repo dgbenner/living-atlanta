@@ -13,7 +13,7 @@ export const LAYERS: Layer[] = [
   { id: 'traffic', name: 'Surface Traffic', group: 'Transportation', on: false, icon: 'car', color: '#8d8a86', far: 99, note: 'simulated' },
   { id: 'stations', name: 'Stations', group: 'Transportation', on: true, kinds: ['station'], icon: 'T', color: '#3a3f45', far: 5.5 },
   { id: 'transitalerts', name: 'Transit Alerts', group: 'Transportation', on: true, events: ['transit-alert', 'elevator-outage'], icon: 'alert', color: '#d98a2b', far: 4 },
-  { id: 'sea', name: 'Vessels', group: 'Transportation', on: true, kinds: ['ferry', 'vessel'], icon: 'boat', color: '#2f86a6', far: 99 },
+  { id: 'sea', name: 'Watercraft', group: 'Transportation', on: true, kinds: ['ferry', 'vessel'], icon: 'boat', color: '#2f86a6', far: 99 },
   { id: 'groundwater', name: 'Groundwater Levels', group: 'Infrastructure', on: false, kinds: ['gauge'], icon: 'drop', color: '#4d86a8', far: 3, sources: /^groundwater/ },
   { id: 'buoys', name: 'Marine Conditions', group: 'Weather and Marine', on: true, kinds: ['buoy', 'gauge'], icon: 'wave', color: '#3f8fa8', far: 14 },
   { id: 'marine', name: 'Notices to Mariners', group: 'Weather and Marine', on: true, events: ['marine', 'port-call', 'bridge'], icon: 'anchor', color: '#4d6f8f', far: 7 },
