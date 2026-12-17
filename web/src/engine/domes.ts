@@ -26,7 +26,7 @@ function tint(geo: THREE.BufferGeometry, color: THREE.Color, emit: number): THRE
 type Spec = { baseR: number; baseH: number; drumR: number; drumH: number; domeR: number; dome: string; stone: string; columns: boolean; gold: boolean };
 const KINDS: Record<string, Spec> = {
   // white marble dome, columned drum, gold lantern — ~60 m
-  capitol: { baseR: 26, baseH: 12, drumR: 15, drumH: 20, domeR: 15, dome: '#e9e4d6', stone: '#dcd7c8', columns: true, gold: true },
+  capitol: { baseR: 26, baseH: 12, drumR: 15, drumH: 28, domeR: 16, dome: '#e9e4d6', stone: '#dcd7c8', columns: true, gold: true },
   // broad weathered-copper dome on a heavier drum — ~56 m
   cathedral: { baseR: 30, baseH: 18, drumR: 20, drumH: 14, domeR: 22, dome: '#74a98e', stone: '#c9bfa8', columns: false, gold: false },
 };
