@@ -70,11 +70,11 @@ input[type=search]{width:100%;padding:8px 0;border-bottom:1px solid var(--line);
 @media(min-width:700px) and (max-width:1120px){.card{left:auto;right:16px;margin-left:0;margin-right:0;width:min(320px,calc(100% - 380px));max-width:340px}}
 
 .ib{position:relative}
-.tip{position:absolute;top:calc(100% + 13px);left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:stretch;width:max-content;max-width:224px;white-space:normal;text-align:left;background:#161b20;color:var(--ink);border-radius:8px;padding:7px 9px;font-size:12px;font-weight:550;line-height:1.25;pointer-events:none;z-index:8;box-shadow:0 6px 18px #0008}
+.tip{position:absolute;top:calc(100% + 13px);left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:stretch;width:max-content;max-width:188px;white-space:normal;text-align:left;background:#161b20;color:var(--ink);border-radius:8px;padding:7px 9px;font-size:12px;font-weight:550;line-height:1.25;pointer-events:none;z-index:8;box-shadow:0 6px 18px #0008}
 .ib:hover .tip,.ib:focus-visible .tip{display:flex}
 .tiphd{display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:nowrap}
 .tip hr{border:0;border-top:1px solid var(--line);margin:7px 0;align-self:stretch}
-.tip em{font-style:italic;font-weight:400;color:var(--dim);font-size:11px;line-height:1.4}
+.tip em{font-style:italic;font-weight:400;color:var(--dim);font-size:11px;line-height:1.4;text-wrap:balance}
 .tip kbd{font:600 11px/1 var(--ui);color:var(--acc);border:1px solid var(--line);border-radius:4px;padding:2px 4px}
 .rail .ib:nth-last-child(-n+3) .tip{left:auto;right:0;transform:none}
 @media(pointer:coarse){.tip{display:none!important}}
