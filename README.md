@@ -1,6 +1,13 @@
 # Living DC
 
-> **This fork runs Living Minneapolis–St. Paul and Living Atlanta.** New here, or trying to understand what the thing is and what every control does? Start with **[GUIDE.md](GUIDE.md)** — the orientation doc. The rest of this README is the upstream engine's.
+> **Living Cities — development paused.** This repository runs two live digital-twin cities: miniature cities rendered in 3D that run on the real cities' open data, with live planes, trains, buses and weather.
+>
+> - **Living Atlanta** — https://living-atlanta.fly.dev
+> - **Living Minneapolis–St. Paul** — https://living-msp.fly.dev
+>
+> Built on [Living Boston](https://github.com/RealMithrandir/living-boston) by Philip Anderson and [Living DC](https://github.com/asbadatala/living-dc) by Ankit Badatala. Active development is paused; both apps stay live (scale-to-zero, so the first visit takes a few seconds to wake).
+>
+> New here, or trying to understand what the thing is and what every control does? Start with **[GUIDE.md](GUIDE.md)** — the orientation doc. The rest of this README is the upstream engine's.
 
 **Live at [https://living-dc.fly.dev](https://living-dc.fly.dev)**
 
