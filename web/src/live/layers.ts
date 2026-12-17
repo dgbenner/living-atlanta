@@ -10,7 +10,7 @@ export const LAYERS: Layer[] = [
   { id: 'air', name: 'Aircraft', group: 'Transportation', on: true, kinds: ['aircraft', 'helicopter'], icon: 'plane', color: '#7d9db5', far: 99 },
   // Off for now: purely simulated cars with no data behind them. Turn back on (on: true) once real road data
   // (observed road speeds via a TomTom/HERE key, or a positions feed) is wired, so the ambient traffic means something.
-  { id: 'traffic', name: 'Surface Traffic', group: 'Transportation', on: false, icon: 'car', color: '#8d8a86', far: 99, note: 'simulated' },
+  { id: 'traffic', name: 'Auto Traffic', group: 'Transportation', on: false, icon: 'car', color: '#8d8a86', far: 99, note: 'simulated' },
   { id: 'stations', name: 'Stations', group: 'Transportation', on: true, kinds: ['station'], icon: 'T', color: '#3a3f45', far: 5.5 },
   { id: 'transitalerts', name: 'Transit Alerts', group: 'Transportation', on: true, events: ['transit-alert', 'elevator-outage'], icon: 'alert', color: '#d98a2b', far: 4 },
   { id: 'sea', name: 'Watercraft', group: 'Transportation', on: true, kinds: ['ferry', 'vessel'], icon: 'boat', color: '#2f86a6', far: 99 },
