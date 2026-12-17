@@ -84,6 +84,9 @@
     "grade": { "warm": [1.04, 1, 0.95], "sat": 1.12, "haze": 0.75 },
     "labels": { "ink": "#2b2a24", "halo": "#fdf6e8cc" }
   },
+  "domes": [
+    { "name": "Georgia State Capitol", "kind": "goldcapitol", "lat": 33.7493, "lon": -84.3885 }
+  ],
   "text": {
     "layers": { "rail": "MARTA", "bus": "Buses" },
     "loading": [
