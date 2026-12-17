@@ -89,7 +89,7 @@ export class App {
   }
   // The ticker's content control: a small card to choose which categories scroll past.
   private setupTicker() {
-    this.tickCog.append(svg(I.cog, 13), h('span', {}, 'Ticker'));
+    this.tickCog.append(svg(I.cog, 13), h('span', {}, 'Ticker'), h('i', { class: 'tcaret' }));
     this.tickCog.onclick = () => { this.tickCard.hidden = !this.tickCard.hidden; if (!this.tickCard.hidden) this.renderTickCard(); };
     this.renderTickCard();
   }
@@ -107,9 +107,10 @@ export class App {
     const live = [...this.live.events.values()].filter((e) => this.world.isLive(e, t) && (!e.end || e.end > t) && !(e.start && e.start > t));
     const pick = live.filter((e) => e.kind === 'weather-alert' || e.kind === 'emergency-alert').sort((a, b) => b.severity - a.severity)[0] ?? live.filter((e) => e.kind === 'flight-delay').sort((a, b) => b.severity - a.severity)[0];
     const dt = pick ? t - (pick.start ?? pick.t) : 0;
-    const msg = pick ? pick.title + (pick.end ? ' · until ' + fTime(pick.end) : '') + (dt > 60000 ? ' · ' + ago(dt) + ' ago' : '') : '';
-    this.sumEl.replaceChildren(...(msg ? [h('b', { class: 'alk' }, 'Alert:'), ' ' + msg] : []));
-    this.sumEl.hidden = !msg; if (pick) this.sumEl.className = 'now sev' + Math.min(3, pick.severity);
+    const body = pick ? pick.title + (pick.end ? ' · until ' + fTime(pick.end) : '') : '';
+    const fShort = (ms: number) => (ms < 90e3 ? Math.round(ms / 1e3) + 's' : ms < 90 * 60e3 ? Math.round(ms / 60e3) + 'm' : ms < 36 * 36e5 ? Math.round(ms / 36e5) + 'h' : Math.round(ms / 864e5) + 'd');
+    this.sumEl.replaceChildren(...(pick ? ([h('b', { class: 'alk' }, 'Alert:'), ' ' + body + (dt > 60000 ? ' · ' : ''), dt > 60000 ? h('em', { class: 'alage' }, fShort(dt)) : null].filter(Boolean) as Node[]) : []));
+    this.sumEl.hidden = !pick; if (pick) this.sumEl.className = 'now sev' + Math.min(3, pick.severity);
   }
   private renderStatus() { const hs = [...this.live.health.values()].filter((x) => x.state !== 'dormant'), bad = hs.filter((x) => x.state === 'error' || x.state === 'stale').length, s = this.status; s.className = 'status ' + (!this.online || !this.live.connected ? 'off' : bad > hs.length * 0.25 ? 'warn' : 'ok'); const mv = [...this.fleet.tracks.values()].length; s.replaceChildren(h('i'), !this.online ? 'Offline · Sources Stale' : !this.live.connected ? 'Reconnecting…' : `${mv.toLocaleString()} Moving · ${hs.filter((x) => x.state === 'ok').length} Sources Live${layer('traffic').on ? ' · ' + (TEXT.trafficNote ?? 'street cars simulated') : ''}`); }
   // ------------------------------------------------------------ live legend (lower right)
@@ -158,6 +159,10 @@ export class App {
     const lt = layer('traffic');
     rows.push(h('button', { class: 'nr' + (lt.on ? '' : ' off'), style: `--c:${lt.color}`, 'aria-pressed': String(lt.on), title: 'Simulated street traffic — turn the ambient cars ' + (lt.on ? 'off' : 'on'), onclick: () => { lt.on = !lt.on; this.layerChange(); this.renderLegend(); this.renderTicker(); } },
       svg(iconPath('car'), 18), h('span', { class: 'nn' }, lt.name), h('b', { class: 'nc' }, '—'), h('i', { class: 'hd off' }), h('span', { class: 'bdg b-sim' }, 'SIM'), h('i', { class: 'tourdot' })));
+    // Vessels (river/harbor traffic): shown when some are live, or — where it's seasonal (a layerNote) — as a standing reminder
+    const lsea = layer('sea'), seaC = agg.get('sea')?.c ?? 0, seaNote = CITY.text?.layerNotes?.sea;
+    if (seaC || seaNote) rows.push(h('button', { class: 'nr' + (lsea.on ? '' : ' off'), style: `--c:${lsea.color}`, 'aria-pressed': String(lsea.on), title: seaC ? 'Vessels' : 'Vessels — ' + seaNote, onclick: () => { lsea.on = !lsea.on; this.layerChange(); this.renderLegend(); } },
+      svg(iconPath('boat'), 18), h('span', { class: 'nn' }, 'Vessels'), ...(seaC ? [h('b', { class: 'nc' }, seaC.toLocaleString()), h('i', { class: 'hd ok' }), h('span', { class: 'bdg b-live' }, 'LIVE'), h('i', { class: 'tourdot' })] : [h('span', { class: 'nsoon' }, seaNote!)])));
     this.nocEl.replaceChildren(...([
       h('button', { class: 'noch', 'aria-expanded': String(this.nocOpen), onclick: () => { this.nocOpen = !this.nocOpen; put('noc', this.nocOpen); this.renderLegend(); } }, h('span', { class: 'dot' + (this.online && this.live.connected ? '' : ' off') }), 'Live Now', h('i')),
       this.nocOpen ? h('div', { class: 'nocb' }, h('div', { class: 'nochdr', 'aria-hidden': 'true' }, h('i'), h('i'), h('span', {}, 'On Map'), h('i'), h('span', {}, 'Status'), h('i')), ...rows) : null].filter(Boolean) as Node[]));

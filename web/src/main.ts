@@ -33,8 +33,11 @@ prog(0.06);
 // Loading-screen phrases, shuffled and cycled with an animated ellipsis (0,1,2,3 dots). The city holds the
 // screen long enough to show at least two of them (see the min time in openUp's frame check below).
 const LOADS = (() => { const a = [...(CITY.text?.loading ?? ['Laying out the streets'])]; for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+bootP.innerHTML = '<span class="bphrase"><span class="btext"></span><span class="bdots" aria-hidden="true"></span></span>';
+const bText = bootP.querySelector('.btext') as HTMLElement, bDots = bootP.querySelector('.bdots') as HTMLElement;
 let bootMsg = 0, bootDots = 0;
-const bootShow = () => { bootP.textContent = LOADS[bootMsg].replace(/[.?!…]+$/, '') + '.'.repeat(bootDots); };
+// phrase stays centred; the dots hang off its right edge (absolute) so they grow without shifting the text
+const bootShow = () => { bText.textContent = LOADS[bootMsg].replace(/[.?!…]+$/, ''); bDots.textContent = '.'.repeat(bootDots); };
 bootShow();
 const bootDotT = setInterval(() => { bootDots = (bootDots + 1) % 4; bootShow(); }, 420);
 const bootMsgT = setInterval(() => { bootMsg = (bootMsg + 1) % LOADS.length; bootDots = 0; bootShow(); }, 2200);
