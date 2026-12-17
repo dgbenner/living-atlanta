@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compass Lab · Living MSP</title>
+<style>
+  :root{--ink:#f2eee5;--dim:#f2eee5a8;--faint:#f2eee566;--acc:#e9c98c;--bg:#15191e;--ui:'Instrument Sans Variable',system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0f1216;color:var(--ink);font:14px/1.5 var(--ui)}
+  h1{font:600 18px var(--ui);letter-spacing:.02em;margin:0 0 2px}
+  .sub{color:var(--faint);font-size:12.5px;margin:0 0 18px}
+  .wrap{max-width:1040px;margin:0 auto;padding:26px 22px 60px}
+  .top{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:start}
+  /* preview over a simulated map tone */
+  .stage{background:
+      radial-gradient(120% 120% at 30% 20%,#6b7a63 0%,#8a9a86 40%,#9aa38f 100%);
+      border-radius:14px;padding:30px;display:grid;place-items:center;min-height:300px}
+  .cmp{width:230px;height:230px;filter:drop-shadow(0 2px 9px #0008);cursor:grab}
+  .cmp:active{cursor:grabbing}
+  svg{display:block;overflow:visible}
+  .cmp .cmp-ring{fill:#15191ed9;stroke:#f2eee52b;stroke-width:1.5}
+  .cmp .cmp-n{fill:var(--acc);stroke:none}
+  .cmp .cmp-l{fill:var(--ink);font:700 12px var(--ui);text-anchor:middle;dominant-baseline:central}
+  /* grab handles: two close vertical lines each side, light gray, brighten on hover */
+  .cmp .grab line{stroke:#f2eee561;stroke-width:1.5;stroke-linecap:round;transition:stroke .15s}
+  .cmp .grab{cursor:ew-resize}
+  .cmp .grab:hover line{stroke:#f2eee5e0}
+  .controls{display:grid;gap:14px}
+  fieldset{border:1px solid #ffffff14;border-radius:10px;padding:12px 14px 14px;margin:0}
+  legend{color:var(--acc);font:600 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:0 4px}
+  .ctl{display:grid;grid-template-columns:92px 1fr 42px;align-items:center;gap:10px;padding:3px 0}
+  .ctl label{color:var(--dim);font-size:12.5px}
+  .ctl output{color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;font-size:12.5px}
+  input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer}
+  .row{display:flex;gap:10px;align-items:center;margin-top:8px}
+  button{font:inherit;color:#1b1712;background:var(--acc);border:0;border-radius:7px;padding:7px 14px;cursor:pointer;font-weight:600}
+  button.ghost{background:#ffffff14;color:var(--ink)}
+  pre{background:#0b0e11;border:1px solid #ffffff12;border-radius:9px;padding:12px 14px;color:#cfe0cf;font:12px/1.5 ui-monospace,Menlo,monospace;overflow:auto;white-space:pre-wrap}
+  h2{font:600 13px var(--ui);letter-spacing:.04em;text-transform:uppercase;color:var(--dim);margin:34px 0 12px}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .preset{background:#161b20;border:1px solid #ffffff12;border-radius:12px;padding:16px 12px 10px;text-align:center;cursor:pointer;transition:border-color .15s,transform .1s}
+  .preset:hover{border-color:var(--acc)}
+  .preset.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+  .preset .pv{width:110px;height:110px;margin:0 auto 8px}
+  .preset .nm{font-size:12px;color:var(--dim)}
+  .preset .pv .cmp-ring{fill:#11161b;stroke:#f2eee52b;stroke-width:1.5}
+  .preset .pv .ink{fill:var(--acc)}
+  .preset .pv .dim{fill:#f2eee5aa}
+  .preset .pv .faint{fill:#f2eee544}
+  .preset .pv .lbl{fill:var(--ink);font:700 11px var(--ui);text-anchor:middle;dominant-baseline:central}
+  .preset .pv .grip{stroke:#f2eee561;stroke-width:1.5;stroke-linecap:round}
+  .note{color:var(--faint);font-size:12px;margin-top:8px}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Compass Lab</h1>
+  <p class="sub">Dial in the arrow and the N, size the grab handles, and compare rose styles. Values to copy are at the bottom — tell me which and I'll apply it to the live compass.</p>
+
+  <div class="top">
+    <div class="stage"><div class="cmp" id="cmp"></div></div>
+
+    <div class="controls">
+      <fieldset>
+        <legend>Ring</legend>
+        <div class="ctl"><label>Radius</label><input type="range" id="r" min="34" max="48" step="0.5" value="45"><output id="r_o"></output></div>
+      </fieldset>
+      <fieldset>
+        <legend>North arrow</legend>
+        <div class="ctl"><label>Tip y</label><input type="range" id="tip" min="-48" max="-14" step="0.5" value="-41"><output id="tip_o"></output></div>
+        <div class="ctl"><label>Base y</label><input type="range" id="base" min="-44" max="-6" step="0.5" value="-31"><output id="base_o"></output></div>
+        <div class="ctl"><label>Half width</label><input type="range" id="aw" min="2" max="14" step="0.5" value="6"><output id="aw_o"></output></div>
+      </fieldset>
+      <fieldset>
+        <legend>Letter N</legend>
+        <div class="ctl"><label>y position</label><input type="range" id="ny" min="-34" max="6" step="0.5" value="-20"><output id="ny_o"></output></div>
+        <div class="ctl"><label>Font size</label><input type="range" id="ns" min="7" max="20" step="0.5" value="12"><output id="ns_o"></output></div>
+      </fieldset>
+      <fieldset>
+        <legend>Grab handles (drag to rotate)</legend>
+        <div class="ctl"><label>From centre</label><input type="range" id="gx" min="28" max="48" step="0.5" value="42"><output id="gx_o"></output></div>
+        <div class="ctl"><label>Length</label><input type="range" id="gl" min="6" max="34" step="0.5" value="16"><output id="gl_o"></output></div>
+        <div class="ctl"><label>Line gap</label><input type="range" id="gg" min="1" max="7" step="0.5" value="3"><output id="gg_o"></output></div>
+        <div class="ctl"><label>Thickness</label><input type="range" id="gw" min="0.5" max="3.5" step="0.25" value="1.5"><output id="gw_o"></output></div>
+        <div class="row"><label style="color:var(--dim);font-size:12.5px"><input type="checkbox" id="showgrab" checked> show handles</label></div>
+      </fieldset>
+      <div class="row"><button class="ghost" id="reset">Reset</button></div>
+    </div>
+  </div>
+
+  <h2>Live values</h2>
+  <pre id="out"></pre>
+
+  <h2>Rose styles — click to preview the arrow/N scale, or just for the look</h2>
+  <div class="gallery" id="gallery"></div>
+  <p class="note">The styles below are starting points I drew. If you want the one from Waypoints, drop me the SVG or a screenshot and I'll match it. The grab handles stay the same whichever rose we use.</p>
+</div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const P = { r:45, tip:-41, base:-31, aw:6, ny:-20, ns:12, gx:42, gl:16, gg:3, gw:1.5, showgrab:true };
+const KEYS = ['r','tip','base','aw','ny','ns','gx','gl','gg','gw'];
+
+function grab(side){
+  const s = side === 'l' ? -1 : 1, x1 = s*P.gx, x2 = s*(P.gx - P.gg), y = P.gl/2;
+  return `<g class="grab"><line x1="${x1}" y1="${-y}" x2="${x1}" y2="${y}" stroke-width="${P.gw}"/><line x1="${x2}" y1="${-y}" x2="${x2}" y2="${y}" stroke-width="${P.gw}"/></g>`;
+}
+function render(){
+  const pts = `0,${P.tip} ${-P.aw},${P.base} ${P.aw},${P.base}`;
+  $('cmp').innerHTML = `<svg viewBox="-50 -50 100 100" width="100%" height="100%">
+    <circle class="cmp-ring" cx="0" cy="0" r="${P.r}"/>
+    ${P.showgrab ? grab('l') + grab('r') : ''}
+    <g class="cmp-dial">
+      <polygon class="cmp-n" points="${pts}"/>
+      <text class="cmp-l" x="0" y="${P.ny}" style="font-size:${P.ns}px">N</text>
+    </g>
+  </svg>`;
+  for (const k of KEYS) $(k+'_o').textContent = P[k];
+  $('out').textContent =
+`// app.ts setupCompass SVG
+<circle class="cmp-ring" cx="0" cy="0" r="${P.r}"/>
+<polygon class="cmp-n" points="${pts}"/>
+<text class="cmp-l cmp-nl" x="0" y="${P.ny}">N</text>   // font-size ${P.ns}px (.cmp-l)
+${P.showgrab ? `// grab handles (each side), light gray, brighten on hover:
+<g class="cmp-grab"><line x1="±${P.gx}" .. y ±${(P.gl/2)}/><line x1="±${P.gx-P.gg}" ../></g>  // stroke-width ${P.gw}` : '// grab handles: off'}`;
+}
+for (const k of KEYS){ $(k).value = P[k]; $(k).addEventListener('input', e => { P[k] = parseFloat(e.target.value); render(); }); }
+$('showgrab').addEventListener('change', e => { P.showgrab = e.target.checked; render(); });
+$('reset').addEventListener('click', () => { Object.assign(P, { r:45, tip:-41, base:-31, aw:6, ny:-20, ns:12, gx:42, gl:16, gg:3, gw:1.5, showgrab:true }); for (const k of KEYS) $(k).value = P[k]; $('showgrab').checked = true; render(); });
+
+// ---- rose style gallery (static looks; the "minimal" ones can load into the editor) ----
+const vb = 'viewBox="-50 -50 100 100"';
+const grip = `<line class="grip" x1="-42" y1="-8" x2="-42" y2="8"/><line class="grip" x1="-39" y1="-8" x2="-39" y2="8"/><line class="grip" x1="42" y1="-8" x2="42" y2="8"/><line class="grip" x1="39" y1="-8" x2="39" y2="8"/>`;
+const ring = `<circle class="cmp-ring" cx="0" cy="0" r="45"/>`;
+const PRESETS = [
+  { nm:'Minimal N (current)', load:{ tip:-41, base:-31, aw:6, ny:-20, ns:12 },
+    svg:`${ring}${grip}<polygon class="ink" points="0,-41 -6,-31 6,-31"/><text class="lbl" x="0" y="-20">N</text>` },
+  { nm:'Bigger N + arrow', load:{ tip:-40, base:-27, aw:8, ny:-15, ns:16 },
+    svg:`${ring}${grip}<polygon class="ink" points="0,-40 -8,-27 8,-27"/><text class="lbl" x="0" y="-15" style="font-size:16px">N</text>` },
+  { nm:'Tick ring',
+    svg:`${ring}${grip}${Array.from({length:12},(_,i)=>{const a=i*30*Math.PI/180,x1=Math.sin(a)*45,y1=-Math.cos(a)*45,x2=Math.sin(a)*(i%3?41:38),y2=-Math.cos(a)*(i%3?41:38);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#f2eee544" stroke-width="1.3"/>`}).join('')}<polygon class="ink" points="0,-40 -5,-30 5,-30"/><text class="lbl" x="0" y="-19">N</text>` },
+  { nm:'Diamond rose',
+    svg:`${ring}${grip}<polygon class="ink" points="0,-42 6,0 0,8 -6,0"/><polygon class="faint" points="0,42 5,0 0,-6 -5,0"/><polygon class="faint" points="42,0 0,5 -8,0 0,-5"/><polygon class="faint" points="-42,0 0,5 8,0 0,-5"/><circle cx="0" cy="0" r="4" fill="#11161b" stroke="#f2eee52b"/><text class="lbl" x="0" y="-30" style="font-size:10px">N</text>` },
+  { nm:'Needle',
+    svg:`${ring}${grip}<polygon class="ink" points="0,-38 5,0 -5,0"/><polygon class="dim" points="0,38 5,0 -5,0"/><circle cx="0" cy="0" r="4.5" fill="#11161b" stroke="#f2eee52b"/><text class="lbl" x="0" y="-30" style="font-size:10px">N</text>` },
+  { nm:'Double ring',
+    svg:`<circle class="cmp-ring" cx="0" cy="0" r="45"/><circle cx="0" cy="0" r="38" fill="none" stroke="#f2eee51e" stroke-width="1"/>${grip}<polygon class="ink" points="0,-37 -5,-28 5,-28"/><text class="lbl" x="0" y="-18">N</text>` },
+];
+const g = $('gallery');
+PRESETS.forEach((p, i) => {
+  const el = document.createElement('div');
+  el.className = 'preset';
+  el.innerHTML = `<div class="pv"><svg ${vb} width="100%" height="100%" style="filter:drop-shadow(0 2px 6px #0007)">${p.svg}</svg></div><div class="nm">${p.nm}</div>`;
+  if (p.load) el.addEventListener('click', () => {
+    document.querySelectorAll('.preset').forEach(x=>x.classList.remove('on')); el.classList.add('on');
+    Object.assign(P, p.load); for (const k of KEYS) if (k in P) $(k).value = P[k]; render();
+  });
+  else el.addEventListener('click', () => { document.querySelectorAll('.preset').forEach(x=>x.classList.remove('on')); el.classList.add('on'); });
+  g.appendChild(el);
+});
+render();
+</script>
+</body>
+</html>
