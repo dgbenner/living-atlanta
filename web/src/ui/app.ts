@@ -77,7 +77,7 @@ export class App {
   underground(on: boolean) { this.fleet.xray = on ? 1 : 0; this.say(on ? 'Underground view' : 'Surface view'); }
   // Compass rose: the dial shows where north is; drag it like a knob to turn the view, double-click to face north.
   private setupCompass() {
-    this.cmp.innerHTML = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="cmp-ring" cx="0" cy="0" r="45"/><g class="cmp-dial"><polygon class="cmp-n" points="0,-41 -6,-31 6,-31"/><text class="cmp-l cmp-nl" x="0" y="-20">N</text></g></svg>';
+    this.cmp.innerHTML = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="cmp-ring" cx="0" cy="0" r="45"/><g class="cmp-grab"><line x1="-39" y1="-8" x2="-39" y2="8"/><line x1="-36" y1="-8" x2="-36" y2="8"/><line x1="39" y1="-8" x2="39" y2="8"/><line x1="36" y1="-8" x2="36" y2="8"/></g><g class="cmp-dial"><polygon class="cmp-n" points="0,-41.5 -7.5,-31 7.5,-31"/><text class="cmp-l cmp-nl" x="0" y="-20.5">N</text></g></svg>';
     this.cmpDial = this.cmp.querySelector('.cmp-dial');
     const rig = this.en.rig; let dragging = false, a0 = 0, az0 = 0;
     const centre = (): [number, number] => { const r = this.cmp.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
