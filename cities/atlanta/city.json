@@ -86,6 +86,19 @@
   },
   "text": {
     "layers": { "rail": "MARTA", "bus": "Buses" },
+    "loading": [
+      "Counting every street named Peachtree",
+      "Merging onto the Downtown Connector",
+      "Scanning the Perimeter",
+      "Checking the Waffle House Index",
+      "Wiping the pollen off everything",
+      "Deciding if you're ITP or OTP",
+      "Calibrating the sweet tea",
+      "Measuring the Peachtree Center escalators",
+      "Compiling the Varsity order. What'll ya have?",
+      "Rendering the city in a forest",
+      "Scanning Disco Kroger"
+    ],
     "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
   }
 }
