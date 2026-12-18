@@ -1,9 +1,9 @@
 {
-  "name": "living-boston",
+  "name": "living-cities",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A miniature Boston that runs on the real city's data.",
+  "description": "Miniature cities that run on real open data.",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },

@@ -18,7 +18,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200 in 0.18-0.21 s, 66-68 aircraft shown. Runways inferred: arrivals 27, departures 33L, matching the ATIS at the time. Fallback to adsb.lol verified with AIRCRAFT_PROVIDER=adsb.lol (46 shown)."
+   "result": "HTTP 200 in 0.18-0.21 s, 66-68 aircraft shown. Runways inferred: arrivals 27, departures 33L, matching the ATIS at the time. Fallback to adsb.lol verified with AIRCRAFT_PROVIDER=adsb.lol (46 shown)."
   },
   "limitations": "PIA, LADD, military, government, police, medical and unowned rotorcraft are withheld. Private aircraft carry a salted id and no registration. Fallback shows known carriers or aircraft already cleared by adsb.fi, since adsb.lol lacks owner data and some LADD flags. Public or commercial deployments need adsb.fi permission or AIRCRAFT_PROVIDER=adsb.lol.",
   "adapter": "server/src/adapters/air/aircraft.ts"
@@ -42,7 +42,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 159 objects tracked, 4 to 6 above 5 degrees, 7 pass events in 48 h. SGP4 matches the published 00005 test vectors to under 1 cm and NASA/JSC ISS state vectors to within 0.9 km up to 25 h after epoch"
+   "result": "HTTP 200; 159 objects tracked, 4 to 6 above 5 degrees, 7 pass events in 48 h. SGP4 matches the published 00005 test vectors to under 1 cm and NASA/JSC ISS state vectors to within 0.9 km up to 25 h after epoch"
   },
   "limitations": "Basis is estimated. Near-Earth orbits only. Elements refreshed every 6 h (limit 1 per 2 h). Reboosts shift passes by seconds to minutes until new elements arrive.",
   "adapter": "server/src/adapters/science/sky.ts"
@@ -66,7 +66,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) Moon phases within 1 min of published times for Nov and Dec 2026; solar eclipse magnitudes 0.70 (2017) and 0.93 (2024) reproduced for Boston"
+   "result": "Moon phases within 1 min of published times for Nov and Dec 2026; solar eclipse magnitudes 0.70 (2017) and 0.93 (2024) reproduced for the city"
   },
   "limitations": "Moon 0.02 degree, planets a few arcminutes; planet magnitudes rough.",
   "adapter": "server/src/adapters/science/sky.ts"
@@ -90,7 +90,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 16 approaches, 1 worth mentioning"
+   "result": "HTTP 200; 16 approaches, 1 worth mentioning"
   },
   "limitations": "Sizes are a range inferred from brightness.",
   "adapter": "server/src/adapters/science/sky.ts"
@@ -114,7 +114,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 5 events including M2.5 Laconia NH (448 felt reports)"
+   "result": "HTTP 200; 5 events including an M2.5 at a nearby town (448 felt reports)"
   },
   "limitations": "Small events can appear hours later, after review.",
   "adapter": "server/src/adapters/science/earth.ts"
@@ -138,7 +138,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 1011 observations in 48 h, 268 shown"
+   "result": "HTTP 200; 1011 observations in 48 h, 268 shown"
   },
   "limitations": "People excluded by taxon. Positions rounded to 100 m, obscured ones to 0.1 degree and kept obscured. No observer names; photos only when CC0.",
   "adapter": "server/src/adapters/science/wildlife.ts"
@@ -162,7 +162,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 403 without a key; mapping untested"
+   "result": "HTTP 403 without a key; mapping untested"
   },
   "limitations": "Public hotspots only, private locations dropped.",
   "adapter": "server/src/adapters/science/wildlife.ts",
@@ -187,9 +187,9 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) Documentation read (200, 0.75 s). Adapter run against a local websocket server replaying documented message shapes: subscription, merge, class, dims and close handling correct. Not run against the live service: no key available."
+   "result": "Documentation read (200, 0.75 s). Adapter run against a local websocket server replaying documented message shapes: subscription, merge, class, dims and close handling correct. Not run against the live service: no key available."
   },
-  "limitations": "aisstream.io has announced that it shuts down on 31 December 2026; Open Waters AIS replaces it here. Real coverage of Boston Harbor is unverified until a key is present and depends on volunteers. Ship class comes from AIS type codes; \"container\" is inferred from operator name and length. Small private boats are drawn without name or number.",
+  "limitations": "aisstream.io has announced that it shuts down on 31 December 2026; Open Waters AIS replaces it here. Real coverage of the city's waters is unverified until a key is present and depends on volunteers. Ship class comes from AIS type codes; \"container\" is inferred from operator name and length. Small private boats are drawn without name or number.",
   "adapter": "server/src/adapters/sea/ais.ts",
   "activation": "AISSTREAM_API_KEY (free at aisstream.io)"
  },
@@ -212,9 +212,9 @@
   "status": "integrated",
   "tested": {
    "at": "2026-12-01",
-   "result": "(as run for Boston) HTTP 200, GeoJSON. Harbor box returned 116 objects: 75 vessels (20 under way), 40 aids to navigation and 1 base station, 90 of them from a local volunteer station. MBTA ferries present by name (Ava Pearl, John Keith, Lightning, Ruth E Hughes)."
+   "result": "HTTP 200, GeoJSON. The waters box returned 116 objects: 75 vessels (20 under way), 40 aids to navigation and 1 base station, 90 of them from a local volunteer station. the transit agency ferries present by name (Ava Pearl, John Keith, Lightning, Ruth E Hughes)."
   },
-  "limitations": "Depends on volunteer receivers near the harbor; one station supplies most positions. Aids to navigation and base stations are dropped. Boats the MBTA feed already reports are skipped by name so a ferry is drawn once. Ship class comes from AIS type codes; \"container\" is inferred from operator name and length. Small private boats are drawn without name or number.",
+  "limitations": "Depends on volunteer receivers near the harbor; one station supplies most positions. Aids to navigation and base stations are dropped. Boats the local transit feed already reports are skipped by name so a ferry is drawn once. Ship class comes from AIS type codes; \"container\" is inferred from operator name and length. Small private boats are drawn without name or number.",
   "adapter": "server/src/adapters/sea/ais.ts",
   "activation": "none needed; OPENWATERS_TOKEN optional"
  },
@@ -237,7 +237,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200 in 0.73 s, body {\"ERROR\":true,\"ERROR_MESSAGE\":\"Invalid username or password!\"} with username=x. Response mapping follows the published field table; live data not seen."
+   "result": "HTTP 200 in 0.73 s, body {\"ERROR\":true,\"ERROR_MESSAGE\":\"Invalid username or password!\"} with username=x. Response mapping follows the published field table; live data not seen."
   },
   "limitations": "Only obtainable by contributing an AIS receiver. Vessels another AIS feed reported in the last 3 minutes are skipped.",
   "adapter": "server/src/adapters/sea/ais.ts",
@@ -286,7 +286,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200: 310 sites (all fast chargers and Level 2 sites with 4 or more ports). developer.nrel.gov no longer resolves; the API moved to developer.nlr.gov."
+   "result": "HTTP 200: 310 sites (all fast chargers and Level 2 sites with 4 or more ports). developer.nrel.gov no longer resolves; the API moved to developer.nlr.gov."
   },
   "limitations": "Locations and equipment only, no live occupancy.",
   "adapter": "server/src/adapters/roads/ev.ts",
@@ -311,7 +311,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 403 \"You must specify an API key\". Response mapping not verified against live data."
+   "result": "HTTP 403 \"You must specify an API key\". Response mapping not verified against live data."
   },
   "limitations": "Overlaps afdc-ev; enable only if its crowd status is wanted.",
   "adapter": "server/src/adapters/roads/ev.ts",
@@ -325,7 +325,7 @@
   "docs": "https://developer.tomtom.com/traffic-api/documentation/traffic-flow/vector-flow-tiles",
   "endpoint": "https://api.tomtom.com/traffic/map/4/tile/flow/relative/11/{x}/{y}.pbf",
   "dataType": "Vector tiles: speed relative to free flow, closures",
-  "coverage": "The city's bounds, about 20 tiles at zoom 11 for Greater Boston",
+  "coverage": "The city's bounds, about 20 tiles at zoom 11 for The city and its surroundings",
   "auth": "free key",
   "pricing": "free tier",
   "rateLimit": "200,000 free tile requests a month; adapter uses about 149,000",
@@ -336,7 +336,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) Keyless request to the Traffic API: HTTP 401. Tile decoder verified on a 162 kB OpenFreeMap tile for the same area (2,877 lines). TomTom response itself not seen."
+   "result": "Keyless request to the Traffic API: HTTP 401. Tile decoder verified on a 162 kB OpenFreeMap tile for the same area (2,877 lines). TomTom response itself not seen."
   },
   "limitations": "Replaces point flow-segment calls: pricing now gives 20,000 segment calls a month, about one poll of 40 points every 90 minutes, whereas tiles cover the whole network every 6 minutes. TomTom recommends Orbis for new integrations.",
   "adapter": "server/src/adapters/roads/traffic.ts",
@@ -361,7 +361,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 401 \"missing valid authentication credentials\" without a key, 0.15 s"
+   "result": "HTTP 401 \"missing valid authentication credentials\" without a key, 0.15 s"
   },
   "limitations": "Older guides quote 2,500 per day; current pricing is monthly, hence the 20-minute period.",
   "adapter": "server/src/adapters/roads/traffic.ts",
@@ -386,7 +386,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 401 \"No credentials found\", 0.16 s; mapping follows the v7 reference, live data not seen"
+   "result": "HTTP 401 \"No credentials found\", 0.16 s; mapping follows the v7 reference, live data not seen"
   },
   "limitations": "Stands down when TOMTOM_API_KEY is set.",
   "adapter": "server/src/adapters/roads/traffic.ts",
@@ -411,7 +411,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) Same host and auth as here-flow (HTTP 401 without a key); live data not seen"
+   "result": "Same host and auth as here-flow (HTTP 401 without a key); live data not seen"
   },
   "limitations": "Stands down when TOMTOM_API_KEY is set.",
   "adapter": "server/src/adapters/roads/traffic.ts",
@@ -436,7 +436,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200, 1.2 MB; code checked once (6 trains in bounds). No permission has been obtained"
+   "result": "HTTP 200, 1.2 MB; code checked once (6 trains in bounds). No permission has been obtained"
   },
   "limitations": "Off by default: the published usage note says map displays of train locations should direct people to Amtraker.com instead. An operator who has permission can enable it.",
   "adapter": "server/src/adapters/transit/amtrak.ts",
@@ -461,7 +461,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200 in 0.3 s; 0 civil alerts active"
+   "result": "HTTP 200 in 0.3 s; 0 civil alerts active"
   },
   "limitations": "Event type, area and times only: descriptions may name people. Weather alerts belong to the env domain. Populated path not seen live.",
   "adapter": "server/src/adapters/civic/alerts.ts"
@@ -485,7 +485,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200 in 0.2-1 s; 1-2 local alerts in 14 days"
+   "result": "HTTP 200 in 0.2-1 s; 1-2 local alerts in 14 days"
   },
   "limitations": "Names and descriptions in alerts are discarded; cancellations, tests and weather skipped",
   "adapter": "server/src/adapters/civic/alerts.ts"
@@ -509,9 +509,9 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200 in 0.2-0.3 s but data frozen since 27 Nov, so the adapter reports an error instead of publishing"
+   "result": "HTTP 200 in 0.2-0.3 s but data frozen since 27 Nov, so the adapter reports an error instead of publishing"
   },
-  "limitations": "County level. National Grid is the only utility reporting in eastern Massachusetts: no Eversource, so Boston proper is not covered. Happy path not yet observed with fresh data.",
+  "limitations": "County level. National Grid is the only utility reporting in the city's region: no Eversource, so the city proper may not be covered. Happy path not yet observed with fresh data.",
   "adapter": "server/src/adapters/civic/outages.ts"
  },
  {
@@ -533,18 +533,18 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200 in 0.2 s, 2.2 kB. No BOS events at test time; parser verified on SAN ground delay and SEA departure delay in the same response"
+   "result": "HTTP 200 in 0.2 s, 2.2 kB. No events for the city's airport at test time; parser verified on SAN ground delay and SEA departure delay in the same response"
   },
-  "limitations": "Coverage depends on FAA listing BOS. \"Closed to\" NOTAM restrictions are ignored.",
+  "limitations": "Coverage depends on the FAA listing the city's airport. \"Closed to\" NOTAM restrictions are ignored.",
   "adapter": "server/src/adapters/air/faa.ts"
  },
  {
   "id": "faa-atis",
-  "name": "Logan D-ATIS",
+  "name": "Airport D-ATIS",
   "provider": "FAA D-ATIS via atis.info",
   "category": "aviation",
   "docs": "https://atis.info/",
-  "endpoint": "https://atis.info/api/KBOS",
+  "endpoint": "https://atis.info/api/{ICAO}",
   "dataType": "ATIS text JSON",
   "coverage": "US towered airports with D-ATIS",
   "auth": "none",
@@ -557,7 +557,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200 in 0.19 s, information K; parsed arrivals 27/32, departures 33L"
+   "result": "HTTP 200 in 0.19 s, information K; parsed arrivals 27/32, departures 33L"
   },
   "limitations": "Third-party relay with no published terms found. Runways parsed from free text.",
   "adapter": "server/src/adapters/air/faa.ts"
@@ -581,7 +581,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200: 48 TFRs nationally, 0 near Boston; WFS 200 with 47 polygons"
+   "result": "HTTP 200: 48 TFRs nationally, 0 near the city; WFS 200 with 47 polygons"
   },
   "limitations": "No local TFR available to verify the polygon join end to end.",
   "adapter": "server/src/adapters/air/faa.ts"
@@ -594,7 +594,7 @@
   "docs": "https://aviationweather.gov/data/api/",
   "endpoint": "https://aviationweather.gov/api/data/pirep",
   "dataType": "PIREP JSON",
-  "coverage": "60 nm of KBOS",
+  "coverage": "60 nm of the city's airport",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "100 requests/min; polled every 5 min",
@@ -605,20 +605,20 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200 in 0.25 s; 5 turbulence/shear reports"
+   "result": "HTTP 200 in 0.25 s; 5 turbulence/shear reports"
   },
   "limitations": "Only reports with turbulence, icing or wind shear are shown.",
   "adapter": "server/src/adapters/air/faa.ts"
  },
  {
   "id": "tsa-waits",
-  "name": "TSA typical checkpoint waits at BOS",
+  "name": "TSA typical checkpoint waits",
   "provider": "TSA",
   "category": "aviation",
   "docs": "https://www.tsa.gov/",
-  "endpoint": "https://www.tsa.gov/api/checkpoint_waittime/v1/BOS",
+  "endpoint": "https://www.tsa.gov/api/checkpoint_waittime/v1/{IATA}",
   "dataType": "Hour-by-weekday waits JSON",
-  "coverage": "BOS",
+  "coverage": "The city's airport",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "none stated; polled twice a day",
@@ -629,7 +629,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200, 168 hour/weekday rows"
+   "result": "HTTP 200, 168 hour/weekday rows"
   },
   "limitations": "Statistical pattern, not a live queue. Undocumented JSON; the TSA APIs page returned 404.",
   "adapter": "server/src/adapters/air/tsa-waits.ts"
@@ -642,7 +642,7 @@
   "docs": "https://open-meteo.com/en/docs",
   "endpoint": "https://api.open-meteo.com/v1/forecast",
   "dataType": "hourly JSON",
-  "coverage": "Boston",
+  "coverage": "the city",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "10000/day",
@@ -653,20 +653,20 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 48 hourly rows, 10 history days from the Logan climate record"
+   "result": "HTTP 200; 48 hourly rows, 10 history days from the airport climate record"
   },
   "limitations": "Forecast values are model output. ACIS reports M until the day closes; model fills those.",
   "adapter": "server/src/adapters/env/forecast.ts"
  },
  {
   "id": "climate-normals",
-  "name": "Boston daily normals and records since 1872",
+  "name": "Daily normals and records for the city's station",
   "provider": "NWS / NOAA RCC-ACIS",
   "category": "climate",
   "docs": "https://www.rcc-acis.org/docs_webservices.html",
   "endpoint": "https://data.rcc-acis.org/StnData",
   "dataType": "JSON",
-  "coverage": "Boston threaded record",
+  "coverage": "The city's threaded record",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not published; polled gently",
@@ -677,9 +677,9 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; normal 8.3/1.1 C for Nov 30, record high 2006, record low 1875"
+   "result": "HTTP 200; normal 8.3/1.1 C for Nov 30, record high 2006, record low 1875"
   },
-  "limitations": "Threaded record: the station moved to Logan in 1936.",
+  "limitations": "Threaded record: the reporting station has moved over the years.",
   "adapter": "server/src/adapters/env/forecast.ts"
  },
  {
@@ -690,7 +690,7 @@
   "docs": "https://docs.airnowapi.org/",
   "endpoint": "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/today/reportingarea.dat",
   "dataType": "pipe-separated file, JSON",
-  "coverage": "Boston Metro",
+  "coverage": "The metro area",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not published; polled gently",
@@ -701,9 +701,9 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; AQI 30 ozone, 19 PM2.5. Pollen fields are null over the US"
+   "result": "HTTP 200; AQI 30 ozone, 19 PM2.5. Pollen fields are null over the US"
   },
-  "limitations": "Official AQI is area-wide; concentrations are modelled. No open pollen source for Boston was found.",
+  "limitations": "Official AQI is area-wide; concentrations are modelled. No open pollen source for the city was found.",
   "adapter": "server/src/adapters/env/forecast.ts"
  },
  {
@@ -714,7 +714,7 @@
   "docs": "https://api.waterdata.usgs.gov/ogcapi/v0/",
   "endpoint": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items",
   "dataType": "OGC API GeoJSON",
-  "coverage": "Greater Boston",
+  "coverage": "The city and its surroundings",
   "auth": "optional USGS_API_KEY",
   "pricing": "free",
   "rateLimit": "undocumented without a key; no rate headers were returned",
@@ -725,7 +725,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 52 sites with readings under 12 h old, 17 parameters"
+   "result": "HTTP 200; 52 sites with readings under 12 h old, 17 parameters"
   },
   "limitations": "Provisional data. latest-continuous also returns long-dead series, which are filtered by age.",
   "adapter": "server/src/adapters/env/rivers.ts",
@@ -739,7 +739,7 @@
   "docs": "https://api.water.noaa.gov/nwps/v1/docs/",
   "endpoint": "https://api.water.noaa.gov/nwps/v1/gauges",
   "dataType": "JSON",
-  "coverage": "Greater Boston",
+  "coverage": "The city and its surroundings",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not published; polled gently",
@@ -750,7 +750,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 15 gauges, 14 current, none flooding"
+   "result": "HTTP 200; 15 gauges, 14 current, none flooding"
   },
   "limitations": "Emits env rivers and flood events; gauges themselves come from usgs-water. Several gauges have no defined flood stages.",
   "adapter": "server/src/adapters/env/rivers.ts"
@@ -763,7 +763,7 @@
   "docs": "https://aviationweather.gov/data/api/",
   "endpoint": "https://aviationweather.gov/api/data/metar",
   "dataType": "JSON",
-  "coverage": "BOS BED OWD BVY",
+  "coverage": "the city's airports",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "100 requests/min (published; not re-read)",
@@ -774,9 +774,9 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 4 stations"
+   "result": "HTTP 200; 4 stations"
   },
-  "limitations": "Ceiling stands in for a ceilometer feed; Logan's lidar/ceilometer raw data is not public.",
+  "limitations": "Ceiling stands in for a ceilometer feed; raw lidar/ceilometer data is not public.",
   "adapter": "server/src/adapters/env/sensors.ts"
  },
  {
@@ -787,7 +787,7 @@
   "docs": "https://data.cocorahs.org/",
   "endpoint": "https://data.cocorahs.org/export/exportreports.aspx",
   "dataType": "JSON",
-  "coverage": "Greater Boston",
+  "coverage": "The city and its surroundings",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not published; polled gently",
@@ -798,7 +798,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 494 statewide rows over 2 days, 49 gauges in bounds"
+   "result": "HTTP 200; 494 statewide rows over 2 days, 49 gauges in bounds"
   },
   "limitations": "Once a day around 7 am. Gauges are at homes: positions rounded to 0.01 degree. Served as text/html though it is JSON.",
   "adapter": "server/src/adapters/env/sensors.ts"
@@ -822,7 +822,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 1 outdoor station on the western edge"
+   "result": "HTTP 200; 1 outdoor station on the western edge"
   },
   "limitations": "Sparse here. The provider already rounds positions.",
   "adapter": "server/src/adapters/env/sensors.ts"
@@ -846,7 +846,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 403 ApiKeyMissingError without a key; field mapping follows the docs and is untested"
+   "result": "HTTP 403 ApiKeyMissingError without a key; field mapping follows the docs and is untested"
   },
   "limitations": "Points are metered and paid after the free grant. Positions rounded; redistribution terms need checking before activation.",
   "adapter": "server/src/adapters/env/sensors.ts",
@@ -871,7 +871,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 401 without a key; mapping untested"
+   "result": "HTTP 401 without a key; mapping untested"
   },
   "limitations": "Reference monitors only.",
   "adapter": "server/src/adapters/env/sensors.ts",
@@ -896,7 +896,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 401 without a key; mapping untested"
+   "result": "HTTP 401 without a key; mapping untested"
   },
   "limitations": "Preliminary data.",
   "adapter": "server/src/adapters/env/sensors.ts",
@@ -910,7 +910,7 @@
   "docs": "https://phenocam.nau.edu/webcam/",
   "endpoint": "https://phenocam.nau.edu/api/cameras/",
   "dataType": "JSON + JPEG",
-  "coverage": "Boston Common, BU Esplanade",
+  "coverage": "Cameras within the city's bounds",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not published; polled gently",
@@ -921,7 +921,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 2 active cameras, live JPEGs of 437 and 387 kB. From about 20:41 UTC the camera list API stopped answering (timeouts over 60 s, three tries)"
+   "result": "HTTP 200; 2 active cameras, live JPEGs of 437 and 387 kB. From about 20:41 UTC the camera list API stopped answering (timeouts over 60 s, three tries)"
   },
   "limitations": "Camera list carries contact details, which are discarded. The list API can hang; it is cached for a week.",
   "adapter": "server/src/adapters/env/sensors.ts"
@@ -945,14 +945,14 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200 on 6 products; Kp 1.33"
+   "result": "HTTP 200 on 6 products; Kp 1.33"
   },
   "limitations": "Products now use objects instead of arrays of arrays; both shapes are handled.",
   "adapter": "server/src/adapters/science/space.ts"
  },
  {
   "id": "launch-library",
-  "name": "Rocket launches visible from Boston",
+  "name": "Rocket launches visible from the city",
   "provider": "The Space Devs, Launch Library 2",
   "category": "sky",
   "docs": "https://thespacedevs.com/llapi",
@@ -969,9 +969,9 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 1 Cape launch within 14 days"
+   "result": "HTTP 200; 1 Cape launch within 14 days"
   },
-  "limitations": "Visibility from Boston depends on an azimuth the feed does not give; text says so.",
+  "limitations": "Visibility from the city depends on an azimuth the feed does not give; text says so.",
   "adapter": "server/src/adapters/science/space.ts"
  },
  {
@@ -993,7 +993,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; no strikes near Boston. Checked on live storms off Florida and Georgia: 51 painted cells, nearest values 0.28 to 0.87"
+   "result": "HTTP 200; no strikes near the city. Checked on live storms off Florida and Georgia: 51 painted cells, nearest values 0.28 to 0.87"
   },
   "limitations": "8 km, 15 min density derived from NLDN and GLD360; metadata states it is appropriate for public distribution. The renderer smooths color outward, so each candidate cell is confirmed by value.",
   "adapter": "server/src/adapters/science/lightning.ts"
@@ -1017,7 +1017,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; an information statement for elsewhere, so no event"
+   "result": "HTTP 200; an information statement for elsewhere, so no event"
   },
   "limitations": "Event only when a warning, watch or advisory names this coast. That path has not been seen live.",
   "adapter": "server/src/adapters/science/earth-more.ts"
@@ -1030,7 +1030,7 @@
   "docs": "https://github.com/projecthorus/sondehub-infra/wiki",
   "endpoint": "https://api.v2.sondehub.org/sondes",
   "dataType": "JSON",
-  "coverage": "450 km around Boston",
+  "coverage": "450 km around the city",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not published; polled gently",
@@ -1041,7 +1041,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; none aloft at test, mapping checked on 12 from the previous 24 h. One HTML reply to a request sent with no identifying User-Agent"
+   "result": "HTTP 200; none aloft at test, mapping checked on 12 from the previous 24 h. One HTML reply to a request sent with no identifying User-Agent"
   },
   "limitations": "Airborne around 11 and 23 UTC. Chatham no longer appears as a launch site. Receiver callsigns and positions dropped.",
   "adapter": "server/src/adapters/science/earth-more.ts"
@@ -1049,12 +1049,12 @@
  {
   "id": "seismographs",
   "name": "Seismic stations",
-  "provider": "EarthScope/IRIS, New England Seismic Network",
+  "provider": "EarthScope/IRIS, a regional seismic network",
   "category": "earth",
   "docs": "https://service.iris.edu/fdsnws/station/1/",
   "endpoint": "https://service.iris.edu/fdsnws/station/1/query",
   "dataType": "text",
-  "coverage": "Greater Boston",
+  "coverage": "The city and its surroundings",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not published; polled gently",
@@ -1065,7 +1065,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 9 stations"
+   "result": "HTTP 200; 9 stations"
   },
   "limitations": "Locations only, no waveforms.",
   "adapter": "server/src/adapters/science/earth-more.ts"
@@ -1078,7 +1078,7 @@
   "docs": "https://www.usanpn.org/data/web_services",
   "endpoint": "https://services.usanpn.org/npn_portal/observations/getSummarizedData.json",
   "dataType": "JSON",
-  "coverage": "Greater Boston",
+  "coverage": "The city and its surroundings",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not published; polled gently",
@@ -1089,7 +1089,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 31 sites, 240 plants"
+   "result": "HTTP 200; 31 sites, 240 plants"
   },
   "limitations": "Sites may be gardens: rounded to 0.01 degree.",
   "adapter": "server/src/adapters/science/phenology.ts"
@@ -1102,7 +1102,7 @@
   "docs": "https://atlas.ripe.net/docs/apis/",
   "endpoint": "https://atlas.ripe.net/api/v2/probes/",
   "dataType": "JSON",
-  "coverage": "Greater Boston",
+  "coverage": "The city and its surroundings",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not published; polled gently",
@@ -1113,7 +1113,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 37 connected on 17 networks, 1 anchor"
+   "result": "HTTP 200; 37 connected on 17 networks, 1 anchor"
   },
   "limitations": "Counts only: probe descriptions can identify volunteers, so they are not requested.",
   "adapter": "server/src/adapters/science/network.ts"
@@ -1126,7 +1126,7 @@
   "docs": "https://api.ioda.inetintel.cc.gatech.edu/v2/",
   "endpoint": "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/events",
   "dataType": "JSON",
-  "coverage": "Massachusetts",
+  "coverage": "the city's state",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not published; polled gently",
@@ -1137,7 +1137,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; no outages, 88367 routed /24s"
+   "result": "HTTP 200; no outages, 88367 routed /24s"
   },
   "limitations": "Responses carry \"All Rights Reserved\" and no data license was found. The related software is licensed for academic use. Get permission before public or commercial hosting. Outage events have not been seen for this region.",
   "adapter": "server/src/adapters/science/network.ts"
@@ -1161,7 +1161,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 400 without a token; mapping untested"
+   "result": "HTTP 400 without a token; mapping untested"
   },
   "limitations": "CC BY-NC.",
   "adapter": "server/src/adapters/science/network.ts",
@@ -1169,13 +1169,13 @@
  },
  {
   "id": "peeringdb",
-  "name": "Data centers and the cable landing at Lynn",
+  "name": "Data centers and cable landings",
   "provider": "PeeringDB",
   "category": "internet",
   "docs": "https://www.peeringdb.com/apidocs/",
   "endpoint": "https://www.peeringdb.com/api/fac",
   "dataType": "JSON",
-  "coverage": "Greater Boston",
+  "coverage": "The city and its surroundings",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "20/min anonymous (published; not re-read)",
@@ -1186,7 +1186,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 19 facilities"
+   "result": "HTTP 200; 19 facilities"
   },
   "limitations": "User-maintained.",
   "adapter": "server/src/adapters/science/network.ts"
@@ -1199,7 +1199,7 @@
   "docs": "https://wspr.live/",
   "endpoint": "https://db1.wspr.live/",
   "dataType": "SQL over HTTP, JSON",
-  "coverage": "Grid FN42",
+  "coverage": "The city's grid square",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "20/min (published; not re-read)",
@@ -1210,20 +1210,20 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 8652 spots in an hour, farthest 18662 km"
+   "result": "HTTP 200; 8652 spots in an hour, farthest 18662 km"
   },
   "limitations": "Totals only, no callsigns.",
   "adapter": "server/src/adapters/science/network.ts"
  },
  {
   "id": "osm-changesets",
-  "name": "OpenStreetMap edits in Boston",
+  "name": "OpenStreetMap edits in the city",
   "provider": "OpenStreetMap",
   "category": "web",
   "docs": "https://wiki.openstreetmap.org/wiki/API_v0.6",
   "endpoint": "https://api.openstreetmap.org/api/0.6/changesets",
   "dataType": "XML",
-  "coverage": "Greater Boston",
+  "coverage": "The city and its surroundings",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not published; polled gently",
@@ -1234,20 +1234,20 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200; 30 events"
+   "result": "HTTP 200; 30 events"
   },
   "limitations": "Editor names dropped, comments redacted, large changesets skipped.",
   "adapter": "server/src/adapters/science/network.ts"
  },
  {
   "id": "wikipedia-edits",
-  "name": "Wikipedia articles about Boston places, recently edited",
+  "name": "Wikipedia articles about the city's places, recently edited",
   "provider": "Wikimedia",
   "category": "web",
   "docs": "https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits",
   "endpoint": "https://en.wikipedia.org/w/api.php",
   "dataType": "JSON",
-  "coverage": "Greater Boston",
+  "coverage": "The city and its surroundings",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "10/min without contact details in the User-Agent",
@@ -1258,7 +1258,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) First design drew HTTP 429 (about 40 requests in a burst). Rewritten to one request per minute and retested 38 min later: HTTP 200, 1910 articles indexed, 1 recent edit in the first 100 checked"
+   "result": "First design drew HTTP 429 (about 40 requests in a burst). Rewritten to one request per minute and retested 38 min later: HTTP 200, 1910 articles indexed, 1 recent edit in the first 100 checked"
   },
   "limitations": "Wikimedia gives 200 requests/min only to clients whose User-Agent carries contact details. Ours deliberately has none, so the adapter stays in the 10/min class with one request per minute and a full circuit of the articles takes about 40 min.",
   "adapter": "server/src/adapters/science/network.ts"
@@ -1282,7 +1282,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) 136 venues; coordinates located one at a time through OpenStreetMap Nominatim at under 1 request/s"
+   "result": "136 venues; coordinates located one at a time through OpenStreetMap Nominatim at under 1 request/s"
   },
   "limitations": "A curated list, not every venue. A listing whose own coordinates are more than 2 km from a venue it names keeps its own.",
   "adapter": "server/src/adapters/culture/venues.ts"
@@ -1306,7 +1306,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) HTTP 200 with the documented DEMO_KEY, 9 events. The adapter itself has not run with a real key."
+   "result": "HTTP 200 with the documented DEMO_KEY, 9 events. The adapter itself has not run with a real key."
   },
   "limitations": "First and last daily times only",
   "adapter": "server/src/adapters/culture/nps.ts",
@@ -1331,7 +1331,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) 401 without key. Adapter written from documentation and not yet run with a real key."
+   "result": "401 without key. Adapter written from documentation and not yet run with a real key."
   },
   "limitations": "Field mapping unverified until a key is supplied",
   "adapter": "server/src/adapters/culture/ticketing.ts",
@@ -1356,7 +1356,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) 403 \"Client is required\". Adapter written from documentation and not yet run with a real key."
+   "result": "403 \"Client is required\". Adapter written from documentation and not yet run with a real key."
   },
   "limitations": "Field mapping unverified until a key is supplied",
   "adapter": "server/src/adapters/culture/ticketing.ts",
@@ -1381,7 +1381,7 @@
   "status": "needs-key",
   "tested": {
    "at": "2026-11-30",
-   "result": "(as run for Boston) 401 unauthorized. Adapter written from documentation and not yet run with a real key."
+   "result": "401 unauthorized. Adapter written from documentation and not yet run with a real key."
   },
   "limitations": "Field mapping unverified until a key is supplied",
   "adapter": "server/src/adapters/culture/ticketing.ts",

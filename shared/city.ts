@@ -207,7 +207,7 @@ export function historyExcluded(source: string, c: City = CITY): boolean {
 }
 
 /** The engine's own credit, which every city shows in About unless its file says `"credit": false`. */
-export const ENGINE = { title: 'Living Boston', repo: 'https://github.com/RealMithrandir/living-boston', world: ['Living World', 'https://world.pja.fyi'] as [string, string] };
+export const ENGINE = { title: 'Living Cities', repo: 'https://dgbenner.github.io/living-atlanta/', world: ['Living Cities', 'https://dgbenner.github.io/living-atlanta/'] as [string, string] };
 
 declare const __CITY__: City | undefined;
 // held in a name so the bundler does not take the paths below for assets to ship
