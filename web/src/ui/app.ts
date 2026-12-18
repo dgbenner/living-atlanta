@@ -192,6 +192,7 @@ export class App {
       if (kc.get('camera')) add('Cameras', kc.get('camera'));
     } else if (id === 'utilities') {
       add('Power outages', ec.get('power-outage') ?? 0);
+      const eia = g<any>('eia'); if (eia?.demandMw) add('Demand', `${(eia.demandMw / 1000).toFixed(1)} GW`, eia.forecastMw ? `forecast ${(eia.forecastMw / 1000).toFixed(1)} GW` : undefined);
       if (kc.get('ev')) add('EV charging', kc.get('ev'));
       const net = g<any>('internet'); if (net?.probesOnline != null) add('Internet probes', net.probesOnline, net.droppedLastHour ? `${net.droppedLastHour} dropped/h` : 'stable');
     }
@@ -220,8 +221,9 @@ export class App {
     if (id === 'streets' && !this.connFilter) { const lt = layer('traffic'); body.push(h('button', { class: 'tsrc toggle' + (lt.on ? '' : ' off'), 'aria-pressed': String(lt.on), title: 'Simulated street traffic — turn the ambient cars ' + (lt.on ? 'off' : 'on'), onclick: () => { lt.on = !lt.on; this.layerChange(); this.renderLegend(); this.renderTabPanel('streets'); } }, h('span', { class: 'hd ' + (lt.on ? 'ok' : 'off') }), h('span', { class: 'tsn' }, lt.name), h('b', { class: 'tsc' }, ''), h('span', { class: 'tsa' }, lt.on ? 'shown on the map' : 'hidden'), h('span', { class: 'bdg b-sim' }, 'SIMULATED'))); }
     let grid: Node | null = null;
     if (id === 'utilities') {
-      const g = this.live.get<{ market: string; totalMw: number; mix: { fuel: string; mw: number }[] }>('grid');
-      if (g?.mix?.length) { const tot = g.totalMw || g.mix.reduce((s, x) => s + x.mw, 0); grid = h('div', { class: 'tgrid' }, h('b', {}, `${g.market} grid`), h('span', { class: 'tgtot' }, `${(tot / 1000).toFixed(1)} GW`), h('span', { class: 'tgmix' }, ...g.mix.slice(0, 6).map((x) => h('em', {}, `${x.fuel} ${Math.round((x.mw / tot) * 100)}%`)))); }
+      type Grid = { market: string; totalMw: number; mix: { fuel: string; mw: number }[]; source?: string };
+      const g = this.live.get<Grid>('grid') ?? this.live.get<Grid>('eia');
+      if (g?.mix?.length) { const tot = g.totalMw || g.mix.reduce((s, x) => s + x.mw, 0); grid = h('div', { class: 'tgrid' }, h('b', {}, `${g.market} grid`), h('span', { class: 'tgtot' }, `${(tot / 1000).toFixed(1)} GW`), h('span', { class: 'tgmix' }, ...g.mix.slice(0, 6).map((x) => h('em', {}, `${x.fuel} ${Math.round((x.mw / tot) * 100)}%`))), g.source === 'EIA' ? h('span', { class: 'tgsrc' }, 'EIA') : null); }
     }
     const reads = this.tabReadings(id);
     const pinned = (label: string) => this.pins.some((p) => p.tab === id && p.label === label);

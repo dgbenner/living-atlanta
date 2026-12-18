@@ -557,6 +557,27 @@
   "adapter": "server/src/adapters/civic/grid.ts"
  },
  {
+  "id": "eia-grid",
+  "name": "Electricity demand and generation by fuel (EIA-930)",
+  "provider": "U.S. Energy Information Administration",
+  "category": "utilities",
+  "docs": "https://www.eia.gov/opendata/documentation.php",
+  "endpoint": "https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/",
+  "dataType": "JSON hourly EIA-930 grid monitor",
+  "coverage": "The balancing authority for the city's region (MISO for MSP, SOCO for Atlanta)",
+  "auth": "free API key (EIA_API_KEY)",
+  "pricing": "free",
+  "rateLimit": "generous; polled hourly",
+  "updateFrequency": "hourly",
+  "observedLatency": null,
+  "license": "U.S. government public domain; attribute the U.S. Energy Information Administration, no EIA logo",
+  "class": "near-real-time",
+  "status": "needs-key",
+  "tested": null,
+  "limitations": "Hourly (not minute-by-minute), by balancing authority not a single city. Region picked from the city's state; cities outside the mapped regions get no feed.",
+  "adapter": "server/src/adapters/civic/eia-grid.ts"
+ },
+ {
   "id": "faa-nas",
   "name": "FAA NAS airport status",
   "provider": "FAA ATCSCC",
