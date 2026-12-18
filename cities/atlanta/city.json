@@ -2,6 +2,7 @@
   "v": 1,
   "id": "atlanta",
   "name": "Atlanta",
+  "credit": false,
   "title": "Atlanta",
   "region": "Atlanta",
   "description": "A miniature Atlanta that runs on the real city's data.",
