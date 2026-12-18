@@ -41,6 +41,7 @@
       "id": "metrotransit",
       "name": "Metro Transit",
       "vehicles": "https://svc.metrotransit.org/mtgtfs/vehiclepositions.pb",
+      "trips": "https://svc.metrotransit.org/mtgtfs/tripupdates.pb",
       "gtfs": "https://svc.metrotransit.org/mtgtfs/gtfs.zip"
     }
   ],

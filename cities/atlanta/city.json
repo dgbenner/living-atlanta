@@ -42,6 +42,7 @@
       "id": "marta",
       "name": "MARTA",
       "vehicles": "https://gtfs-rt.itsmarta.com/TMGTFSRealTimeWebService/vehicle/vehiclepositions.pb",
+      "trips": "https://gtfs-rt.itsmarta.com/TMGTFSRealTimeWebService/tripupdate/tripupdates.pb",
       "gtfs": "https://www.itsmarta.com/google_transit_feed/google_transit.zip"
     }
   ],
