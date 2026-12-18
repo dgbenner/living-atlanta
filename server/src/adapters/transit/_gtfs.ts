@@ -2,15 +2,17 @@ import { inflateRawSync } from 'node:zlib';
 import { csv } from '../../core/adapter.ts';
 
 /** Just enough protobuf for GTFS-realtime: fields by number, each a list of varints, 32/64-bit values or byte slices. */
-type Field = number | Buffer;
+type Field = number | bigint | Buffer;
 export function pb(buf: Buffer): Map<number, Field[]> {
   const out = new Map<number, Field[]>(); let i = 0;
-  const varint = () => { let r = 0, m = 1, b; do { if (i >= buf.length) throw new Error('truncated protobuf'); b = buf[i++]; r += (b & 127) * m; m *= 128; } while (b & 128); return r; };
+  // Fast float path for the usual small values; a genuinely huge varint (a sign-extended negative int32, e.g. an "early"
+  // GTFS delay) loses precision as a float, so re-read just that one precisely as a BigInt. Tags and lengths are never this big.
+  const varint = () => { const start = i; let r = 0, m = 1, b; do { if (i >= buf.length) throw new Error('truncated protobuf'); b = buf[i++]; r += (b & 127) * m; m *= 128; } while (b & 128); if (r > 9007199254740991) { let bi = 0n; for (let j = start; j < i; j++) bi |= BigInt(buf[j] & 127) << BigInt((j - start) * 7); return bi; } return r; };
   while (i < buf.length) {
-    const tag = varint(), no = Math.floor(tag / 8), wt = tag & 7; let v: Field;
+    const tag = Number(varint()), no = Math.floor(tag / 8), wt = tag & 7; let v: Field;
     if (wt === 0) v = varint();
     else if (wt === 1) { v = buf.subarray(i, i + 8); i += 8; }
-    else if (wt === 2) { const n = varint(); if (i + n > buf.length) throw new Error('truncated protobuf'); v = buf.subarray(i, i + n); i += n; }
+    else if (wt === 2) { const n = Number(varint()); if (i + n > buf.length) throw new Error('truncated protobuf'); v = buf.subarray(i, i + n); i += n; }
     else if (wt === 5) { v = buf.readFloatLE(i); i += 4; }
     else throw new Error('bad protobuf wire type ' + wt);
     (out.get(no) ?? out.set(no, []).get(no)!).push(v);
@@ -20,6 +22,8 @@ export function pb(buf: Buffer): Map<number, Field[]> {
 const msg = (m: Map<number, Field[]> | undefined, n: number) => { const v = m?.get(n)?.[0]; return Buffer.isBuffer(v) ? pb(v) : undefined; };
 const str = (m: Map<number, Field[]> | undefined, n: number) => { const v = m?.get(n)?.[0]; return Buffer.isBuffer(v) ? v.toString('utf8') : undefined; };
 const num = (m: Map<number, Field[]> | undefined, n: number) => { const v = m?.get(n)?.[0]; return typeof v === 'number' ? v : undefined; };
+/** A signed int32 field: positive values come through as a number; a sign-extended negative arrives as a BigInt. */
+const snum = (m: Map<number, Field[]> | undefined, n: number) => { const v = m?.get(n)?.[0]; return typeof v === 'number' ? v : typeof v === 'bigint' ? Number(BigInt.asIntN(32, v)) : undefined; };
 
 export interface RtVehicle { id: string; label?: string; trip?: string; route?: string; lat: number; lon: number; bearing?: number; speed?: number; t?: number; status?: number; stop?: string; occupancy?: number }
 /** GTFS-realtime VehiclePositions. */
@@ -246,7 +250,7 @@ export function gtfsBundle(zip: Buffer): { routes: Record<string, GtfsRoute>; tr
   return { routes: routesFrom(f['routes.txt'] ?? ''), trips: gtfsTrips(f['trips.txt'] ?? ''), stops: gtfsStops(f['stops.txt'] ?? '') };
 }
 
-export interface RtStop { stop?: string; seq?: number; /** epoch ms, departure or arrival */ t?: number; skip?: boolean }
+export interface RtStop { stop?: string; seq?: number; /** epoch ms, departure or arrival */ t?: number; /** seconds behind schedule (+ late, - early) when the feed states it */ delay?: number; skip?: boolean }
 export interface RtTrip { trip?: string; route?: string; dir?: number; vehicle?: string; stops: RtStop[] }
 /** GTFS-realtime TripUpdates. */
 export function tripUpdates(buf: Buffer): { t?: number; trips: RtTrip[] } {
@@ -257,8 +261,8 @@ export function tripUpdates(buf: Buffer): { t?: number; trips: RtTrip[] } {
     const trip = msg(tu, 1), veh = msg(tu, 3), stops: RtStop[] = [];
     for (const raw of tu.get(2) ?? []) {
       if (!Buffer.isBuffer(raw)) continue;
-      const st = pb(raw), dep = msg(st, 3), arr = msg(st, 2), time = num(dep, 2) ?? num(arr, 2), rel = num(st, 5);
-      stops.push({ stop: str(st, 4), seq: num(st, 1), t: time ? time * 1000 : undefined, skip: rel === 1 });
+      const st = pb(raw), dep = msg(st, 3), arr = msg(st, 2), time = num(dep, 2) ?? num(arr, 2), rel = num(st, 5), delay = snum(dep, 1) ?? snum(arr, 1);
+      stops.push({ stop: str(st, 4), seq: num(st, 1), t: time ? time * 1000 : undefined, delay, skip: rel === 1 });
     }
     trips.push({ trip: str(trip, 1), route: str(trip, 5), dir: num(trip, 6), vehicle: str(veh, 1), stops });
   }

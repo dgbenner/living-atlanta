@@ -66,6 +66,14 @@ export function nextStops(stops: RtStop[], names: Record<string, string>, now: n
   return out;
 }
 
+/** Seconds behind schedule at the vehicle's next stop (+ late, − early), when the feed states a delay. */
+export function tripDelay(stops: RtStop[], now: number): number | undefined {
+  const withDelay = stops.filter((s) => s.delay != null && !s.skip);
+  if (!withDelay.length) return undefined;
+  const upcoming = withDelay.filter((s) => s.t != null && s.t >= now - 60_000).sort((a, b) => a.t! - b.t!);
+  return (upcoming[0] ?? withDelay[withDelay.length - 1]).delay;
+}
+
 /** BusPositions row used when a realtime trip id is not in the static GTFS. */
 export interface BusFix { headsign?: string; direction?: string }
 
@@ -216,6 +224,7 @@ export default (CITY.transit ?? []).map((f) => {
         if (f.trips) {
           const nxt = up ? nextStops(up.stops, stopNames, now) : [];
           if (nxt.length) props.next = nxt;
+          if (up) { const dl = tripDelay(up.stops, now); if (dl != null) props.delay = dl; }
           const head = headsignOf(trip?.headsign, positionFor(v, signs), r?.short || short);
           props.headsign = head || (up || v.trip ? undefined : 'Out of service / no trip');
           const dir = up?.dir ?? trip?.dir; if (dir != null) props.dir = dir;
