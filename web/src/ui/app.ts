@@ -35,7 +35,7 @@ const COMP = (d: number) => ['north', 'northeast', 'east', 'southeast', 'south',
 const get = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem('lb.' + k) ?? 'null') ?? d; } catch { return d; } }, put = (k: string, v: any) => { try { localStorage.setItem('lb.' + k, JSON.stringify(v)); } catch { /* private mode */ } };
 
 export class App {
-  root = document.getElementById('ui')!; sel: Sel | null = null; private online = typeof navigator === 'undefined' || navigator.onLine; private panel = h('aside', { class: 'panel', hidden: true, 'aria-label': 'Details' }); private drawer = h('section', { class: 'drawer', hidden: true }); private open = ''; private feedEl = h('ol', { class: 'feed' }); private clockEl = h('span', { class: 'clock' }); private dateEl = h('span', { class: 'date' }); private wxEl = h('span', { class: 'wx' }); private sumEl = h('p', { class: 'now' }); private nocEl = h('section', { class: 'noc', 'aria-label': 'Live now' }); private nocOpen: boolean = get('noc', typeof innerWidth === 'undefined' || innerWidth > 760); private nocT = 0; private tickEl = h('div', { class: 'tick', 'aria-hidden': 'true' }); private tickKey = ''; private tickCog = h('button', { class: 'tickcog', 'aria-label': 'Choose what shows in the ticker' }); private tickCard = h('div', { class: 'tickcard', hidden: true }); private tickCats = new Set<string>(get('tickcats', ['incidents', 'conditions', 'weather']) as string[]); private cmp = h('div', { class: 'cmp', title: 'Drag to rotate · double-click for north', 'aria-label': 'Compass: drag to rotate the view, double-click to face north' }); private cmpDial: SVGElement | null = null; private status = h('button', { class: 'status', title: 'Data Sources', onclick: () => this.toggle('sources') }); private bar = h('div', { class: 'tbar' }); private toast = h('div', { class: 'toast', role: 'status' }); private loadbar = h('div', { class: 'loadbar', role: 'status' }, h('i', { class: 'lspin', 'aria-hidden': 'true' }), h('span', {}, 'Gathering positions')); private loadT: ReturnType<typeof setTimeout> | undefined; private disc = h('p', { class: 'disc', hidden: true }, 'Automotive traffic simulated.'); poi: Poi[] = []; streets: [string, number, number][] = []; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[] = []; ambient = false; private feedOpen: boolean = get('feed', innerWidth > 760 && innerHeight > 520); private panelT = 0; private lastPanel = ''; notify: boolean = get('notify', false); hood: string | null = null;
+  root = document.getElementById('ui')!; sel: Sel | null = null; private online = typeof navigator === 'undefined' || navigator.onLine; private panel = h('aside', { class: 'panel', hidden: true, 'aria-label': 'Details' }); private drawer = h('section', { class: 'drawer', hidden: true }); private open = ''; private feedEl = h('ol', { class: 'feed' }); private clockEl = h('span', { class: 'clock' }); private dateEl = h('span', { class: 'date' }); private wxEl = h('span', { class: 'wx' }); private sumEl = h('p', { class: 'now' }); private nocEl = h('section', { class: 'noc', 'aria-label': 'Live now' }); private nocOpen: boolean = get('noc', typeof innerWidth === 'undefined' || innerWidth > 760); private nocT = 0; private tickEl = h('div', { class: 'tick', 'aria-hidden': 'true' }); private tickKey = ''; private tickCog = h('button', { class: 'tickcog', 'aria-label': 'Choose what shows in the ticker' }); private tickCard = h('div', { class: 'tickcard', hidden: true }); private tickCats = new Set<string>(get('tickcats', ['incidents', 'conditions', 'weather', 'live']) as string[]); private cmp = h('div', { class: 'cmp', title: 'Drag to rotate · double-click for north', 'aria-label': 'Compass: drag to rotate the view, double-click to face north' }); private cmpDial: SVGElement | null = null; private status = h('button', { class: 'status', title: 'Data Sources', onclick: () => this.toggle('sources') }); private bar = h('div', { class: 'tbar' }); private toast = h('div', { class: 'toast', role: 'status' }); private loadbar = h('div', { class: 'loadbar', role: 'status' }, h('i', { class: 'lspin', 'aria-hidden': 'true' }), h('span', {}, 'Gathering positions')); private loadT: ReturnType<typeof setTimeout> | undefined; private disc = h('p', { class: 'disc', hidden: true }, 'Automotive traffic simulated.'); poi: Poi[] = []; streets: [string, number, number][] = []; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[] = []; ambient = false; private feedOpen: boolean = get('feed', innerWidth > 760 && innerHeight > 520); private panelT = 0; private lastPanel = ''; notify: boolean = get('notify', false); hood: string | null = null;
   private tab = ''; private tabbar = h('nav', { class: 'tabbar', 'aria-label': 'Live categories' }); private tabpanel = h('section', { class: 'tabpanel', hidden: true, 'aria-label': 'Category detail' }); private srcRecs = new Map<string, SourceRecord & { health?: SourceHealth | null; lastSuccess?: number | null }>();
   constructor(private en: Engine, private live: Live, private fleet: Fleet, private world: World, private clock: Clock, private hooks: { radar: () => void; drawHood: (r: [number, number][] | null) => void; plain: (on: boolean) => void; overlays?: () => void; past?: PastMaps; future?: Future; tours?: Tours }) {
     this.opts = new DisplayOptions(en, this.panel);
@@ -90,12 +90,12 @@ export class App {
   }
   // The ticker's content control: a small card to choose which categories scroll past.
   private setupTicker() {
-    this.tickCog.append(svg(I.cog, 13), h('span', {}, 'Filters'), h('i', { class: 'tcaret' }));
+    this.tickCog.append(svg(I.cog, 13), h('span', {}, 'Ticker Filter'), h('i', { class: 'tcaret' }));
     this.tickCog.onclick = () => { this.tickCard.hidden = !this.tickCard.hidden; if (!this.tickCard.hidden) this.renderTickCard(); };
     this.renderTickCard();
   }
   private renderTickCard() {
-    const CATS: [string, string][] = [['incidents', 'Incidents and Alerts'], ['conditions', 'Road Conditions'], ['weather', 'Weather']];
+    const CATS: [string, string][] = [['incidents', 'Incidents and Alerts'], ['conditions', 'Road Conditions'], ['weather', 'Weather'], ['live', 'Live Data']];
     const apply = () => { put('tickcats', [...this.tickCats]); this.tickKey = ''; this.renderTicker(); this.renderTickCard(); };
     this.tickCard.replaceChildren(
       h('div', { class: 'tch' }, h('b', {}, 'Ticker Elements'), h('button', { class: 'lk', onclick: () => { CATS.forEach(([k]) => this.tickCats.add(k)); apply(); } }, 'All'), h('button', { class: 'lk', onclick: () => { this.tickCats.clear(); apply(); } }, 'None')),
@@ -138,6 +138,57 @@ export class App {
     return out;
   }
   private badgeFor(basis: string) { const [cls, label] = basis === 'simulated' ? ['sim', 'SIMULATED'] : basis === 'scheduled' ? ['sched', 'SCHEDULED'] : basis === 'historical' || basis === 'ref' ? ['none', 'REFERENCE'] : ['live', 'LIVE']; return h('span', { class: 'bdg b-' + cls }, label); }
+  /** The live values behind a tab — read from the feeds already flowing, so each tab shows data, not just connections. */
+  private tabReadings(id: string): { label: string; value: string; sub?: string }[] {
+    const g = <T = any>(k: string) => this.live.get<T>(k) as any as T | undefined;
+    const F = (c?: number | null) => (c == null ? null : Math.round(c * 1.8 + 32));
+    const now = this.clock.now();
+    const kc = new Map<string, number>(); for (const e of this.live.entities.values()) kc.set(e.kind, (kc.get(e.kind) ?? 0) + 1);
+    const ec = new Map<string, number>(); for (const e of this.live.events.values()) { if (!this.world.isLive(e, now)) continue; ec.set(e.kind, (ec.get(e.kind) ?? 0) + 1); }
+    const R: { label: string; value: string; sub?: string }[] = [];
+    const add = (label: string, value: string | number | null | undefined, sub?: string) => { if (value != null && value !== '') R.push({ label, value: String(value), sub: sub || undefined }); };
+    if (id === 'air') {
+      const air = g<any>('airportStatus'), rw = g<any>('runways'), atis = g<any>('atis'), tsa = g<any>('tsaWaits');
+      add('Aircraft aloft', kc.get('aircraft') ?? 0);
+      if (air) add('FAA status', air.delays?.length ? `${air.delays.length} delay${air.delays.length > 1 ? 's' : ''}` : 'No delays');
+      if (rw && (rw.arrivals?.length || rw.departures?.length)) add('Runways', `${(rw.arrivals || []).join(', ') || '—'} arr`, `${(rw.departures || []).join(', ') || '—'} dep`);
+      if (atis?.letter) add('ATIS', 'Info ' + atis.letter);
+      if (tsa?.days) { const wk = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: CITY.tz }).format(now); const hr = +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: CITY.tz }).format(now) % 24; const w = tsa.days[wk]?.[hr]; if (w != null) add('TSA wait', `${w} min`, 'typical'); }
+    } else if (id === 'weather') {
+      const w = this.clock.weather(), air = g<any>('air'), uv = g<any>('uv'), lt = g<any>('lightning'), nm = g<any>('normals'), rg = g<any>('rainGauges');
+      if (w?.tempC != null) add('Now', `${F(w.tempC)}°F`, [w.text || w.wx, w.windMps > 2 ? `${COMP(w.windDir ?? 0)} ${Math.round(w.windMps * 2.237)} mph` : ''].filter(Boolean).join(' · '));
+      if (air?.aqi != null) add('Air quality', air.aqi, air.category);
+      if (uv?.uv != null) add('UV index', uv.uv.toFixed(1), uv.maxToday != null ? `max ${uv.maxToday.toFixed(1)}` : undefined);
+      add('Active alerts', (ec.get('weather-alert') ?? 0) + (ec.get('flood') ?? 0));
+      if (lt) add('Lightning', lt.active ? `${lt.paintedCells} cells` : 'None nearby');
+      if (nm?.highC != null) add('Normal today', `${F(nm.highC)}° / ${F(nm.lowC)}°F`, nm.recordHighC != null ? `rec ${F(nm.recordHighC)}° (${nm.recordHighYear})` : undefined);
+      if (rg?.meanPrecipMm) add('Rain, gauges', `${rg.meanPrecipMm} mm`, `${rg.gauges} gauges`);
+    } else if (id === 'nature') {
+      const au = g<any>('aurora'), sat = g<any>('satellites'), rv = g<any>('rivers'), wl = g<any>('wildlife'), sky = g<any>('sky'), ph = g<any>('phenology');
+      if (au?.kp != null) add('Aurora Kp', au.kp.toFixed(1), au.kpPeakNext36h != null ? `peak ${au.kpPeakNext36h.toFixed(1)} /36h` : undefined);
+      if (sat) add('Satellites up', sat.aboveHorizon, sat.visibleNow ? `${sat.visibleNow} visible` : undefined);
+      if (sky?.moon?.illumination != null) add('Moon', `${Math.round(sky.moon.illumination * 100)}% lit`, sky.moon.phase);
+      if (rv?.gauges?.length) add('River gauges', rv.gauges.length);
+      add('Earthquakes', ec.get('earthquake') ?? 0);
+      if (wl?.observations48h != null) add('Wildlife, 48h', wl.observations48h);
+      if (ph?.plants != null) add('Plants tracked', ph.plants);
+    } else if (id === 'transit') {
+      let on = 0, late = 0, early = 0; for (const e of this.live.entities.values()) { const d = (e.props as any).delay; if (typeof d === 'number') { if (d > 60) late++; else if (d < -60) early++; else on++; } }
+      const tot = on + late + early; if (tot) add('On time now', `${Math.round((on / tot) * 100)}%`, `${on} of ${tot}`);
+      add('Buses', kc.get('bus') ?? 0);
+      const rail = (kc.get('lightrail') ?? 0) + (kc.get('subway') ?? 0) + (kc.get('commuter') ?? 0) + (kc.get('amtrak') ?? 0); if (rail) add('Trains', rail);
+      if (late) add('Running late', late);
+    } else if (id === 'streets') {
+      add('Crashes', ec.get('crash') ?? 0); add('Closures', ec.get('road-closure') ?? 0); add('Roadwork', ec.get('construction') ?? 0);
+      let cond = 0; for (const e of this.live.entities.values()) if (String(e.source).startsWith('mndot511-cond:')) cond++; if (cond) add('Winter segments', cond);
+      if (kc.get('camera')) add('Cameras', kc.get('camera'));
+    } else if (id === 'utilities') {
+      add('Power outages', ec.get('power-outage') ?? 0);
+      if (kc.get('ev')) add('EV charging', kc.get('ev'));
+      const net = g<any>('internet'); if (net?.probesOnline != null) add('Internet probes', net.probesOnline, net.droppedLastHour ? `${net.droppedLastHour} dropped/h` : 'stable');
+    }
+    return R;
+  }
   private renderTabPanel(id: string) {
     if (this.tab !== id) return; const t = App.TABS.find((x) => x.id === id); if (!t) return;
     const now = Date.now(), bmap = this.srcBasis();
@@ -155,14 +206,17 @@ export class App {
     const body: Node[] = rows.map(line);
     // Streets: ambient street traffic is not a feed but belongs here as a SIMULATED row that toggles the cars on the map
     if (id === 'streets') { const lt = layer('traffic'); body.push(h('button', { class: 'tsrc toggle' + (lt.on ? '' : ' off'), 'aria-pressed': String(lt.on), title: 'Simulated street traffic — turn the ambient cars ' + (lt.on ? 'off' : 'on'), onclick: () => { lt.on = !lt.on; this.layerChange(); this.renderLegend(); this.renderTabPanel('streets'); } }, h('span', { class: 'hd ' + (lt.on ? 'ok' : 'off') }), h('span', { class: 'tsn' }, lt.name), h('b', { class: 'tsc' }, ''), h('span', { class: 'tsa' }, lt.on ? 'shown on the map' : 'hidden'), h('span', { class: 'bdg b-sim' }, 'SIMULATED'))); }
-    let extra: Node | null = null;
+    let grid: Node | null = null;
     if (id === 'utilities') {
       const g = this.live.get<{ market: string; totalMw: number; mix: { fuel: string; mw: number }[] }>('grid');
-      if (g?.mix?.length) { const tot = g.totalMw || g.mix.reduce((s, x) => s + x.mw, 0); extra = h('div', { class: 'tgrid' }, h('b', {}, `${g.market} grid`), h('span', { class: 'tgtot' }, `${(tot / 1000).toFixed(1)} GW`), h('span', { class: 'tgmix' }, ...g.mix.slice(0, 6).map((x) => h('em', {}, `${x.fuel} ${Math.round((x.mw / tot) * 100)}%`)))); }
+      if (g?.mix?.length) { const tot = g.totalMw || g.mix.reduce((s, x) => s + x.mw, 0); grid = h('div', { class: 'tgrid' }, h('b', {}, `${g.market} grid`), h('span', { class: 'tgtot' }, `${(tot / 1000).toFixed(1)} GW`), h('span', { class: 'tgmix' }, ...g.mix.slice(0, 6).map((x) => h('em', {}, `${x.fuel} ${Math.round((x.mw / tot) * 100)}%`)))); }
     }
+    const reads = this.tabReadings(id);
+    const readsEl = reads.length ? h('div', { class: 'treads' }, ...reads.map((r) => h('div', { class: 'tread' }, h('span', { class: 'trl' }, r.label), h('b', { class: 'trv' }, r.value), r.sub ? h('span', { class: 'trs' }, r.sub) : null))) : null;
+    const conns = rows.length ? h('div', { class: 'tcx' }, svg(I.pulse, 18), h('b', {}, 'Connections'), h('span', { class: 'tcxn' }, `${rows.length} live`)) : null;
     this.tabpanel.replaceChildren(...([
       h('div', { class: 'tph' }, svg(iconPath(t.icon), 16), h('h2', {}, t.name), h('button', { class: 'x', 'aria-label': 'Close', onclick: () => this.closeTab() }, svg(I.x, 14))),
-      extra,
+      grid, readsEl, conns,
       body.length ? h('div', { class: 'tpbody' }, ...body) : h('p', { class: 'quiet tpempty' }, `No live ${t.name.toLowerCase()} feeds are running here right now.`)].filter(Boolean) as Node[]));
   }
   // ------------------------------------------------------------ masthead
@@ -244,6 +298,13 @@ export class App {
     if (w?.tempC != null) items.push({ icon: 'cloud', text: `${Math.round(w.tempC * 1.8 + 32)}°F${w.text ? ' ' + tc(String(w.text)) : w.wx ? ' ' + tc(String(w.wx)) : ''}`, cls: 's', cat: 'weather' });
     if (w?.windMps != null && w.windMps * 2.237 >= 3) { const mph = Math.round(w.windMps * 2.237), g = w.gustMps != null && w.gustMps * 2.237 >= mph + 4 ? ', Gusts ' + Math.round(w.gustMps * 2.237) : ''; items.push({ icon: 'wave', text: `${tc(COMP(w.windDir ?? 0))} Wind ${mph} mph${g}`, cls: 's', cat: 'weather' }); }
     if (w?.pressureHpa != null) items.push({ icon: 'dot', text: `Barometer ${(w.pressureHpa * 0.02953).toFixed(2)} inHg`, cls: 's', cat: 'weather' });
+    // live data from the feeds behind the tabs, so the numbers show in the ticker too
+    const aq = this.live.get<any>('air'); if (aq?.aqi != null) items.push({ icon: 'cloud', text: `Air Quality ${aq.aqi}${aq.category ? ' ' + aq.category : ''}`, cls: 's', cat: 'live' });
+    const au = this.live.get<any>('aurora'); if (au?.kp != null) items.push({ icon: 'star', text: `Aurora Kp ${au.kp.toFixed(1)}`, cls: 's', cat: 'live' });
+    const grid = this.live.get<any>('grid'); if (grid?.totalMw) items.push({ icon: 'bolt', text: `${grid.market} Grid ${(grid.totalMw / 1000).toFixed(1)} GW`, cls: 's', cat: 'live' });
+    let aircraft = 0, onT = 0, delT = 0; for (const e of this.live.entities.values()) { if (e.kind === 'aircraft') aircraft++; const d = (e.props as any).delay; if (typeof d === 'number') { if (Math.abs(d) < 60) onT++; else delT++; } }
+    if (aircraft) items.push({ icon: 'plane', text: `${aircraft} Aircraft Aloft`, cls: 's', cat: 'live' });
+    if (onT + delT) items.push({ icon: 'train', text: `Transit ${Math.round((onT / (onT + delT)) * 100)}% On Time`, cls: 's', cat: 'live' });
     const shown = items.filter((i) => this.tickCats.has(i.cat));
     const key = shown.map((i) => i.text).join('|');
     if (!shown.length) { if (this.tickKey) { this.tickEl.replaceChildren(); this.tickKey = ''; } return; }
