@@ -32,11 +32,18 @@ const BASIS: Record<string, string> = { observed: 'Observed', estimated: 'Estima
 const STAT: Record<string, string> = { IN_TRANSIT_TO: 'Next stop', STOPPED_AT: 'Stopped at', INCOMING_AT: 'Arriving at' };
 const OCC: Record<string, string> = { EMPTY: 'empty', MANY_SEATS_AVAILABLE: 'many seats', FEW_SEATS_AVAILABLE: 'few seats', STANDING_ROOM_ONLY: 'standing room', CRUSHED_STANDING_ROOM_ONLY: 'packed', FULL: 'full', NOT_ACCEPTING_PASSENGERS: 'not boarding' };
 const COMP = (d: number) => ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round((((d % 360) + 360) % 360) / 45) % 8];
+/** Title Case that leaves acronyms (NWS, MnDOT), domains (adsb.fi) and small joining words alone. */
+const SMALLW = new Set(['and', 'or', 'the', 'of', 'in', 'on', 'at', 'to', 'a', 'an', 'for', 'by', 'with', 'vs', 'from']);
+const titleCase = (s: string) => s.split(/(\s+)/).map((w, i) => {
+  if (!/[a-z]/.test(w) || /[A-Z]/.test(w) || w.includes('.')) return w;
+  const low = w.toLowerCase();
+  return i > 0 && SMALLW.has(low) ? low : w.charAt(0).toUpperCase() + w.slice(1);
+}).join('');
 const get = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem('lb.' + k) ?? 'null') ?? d; } catch { return d; } }, put = (k: string, v: any) => { try { localStorage.setItem('lb.' + k, JSON.stringify(v)); } catch { /* private mode */ } };
 
 export class App {
   root = document.getElementById('ui')!; sel: Sel | null = null; private online = typeof navigator === 'undefined' || navigator.onLine; private panel = h('aside', { class: 'panel', hidden: true, 'aria-label': 'Details' }); private drawer = h('section', { class: 'drawer', hidden: true }); private open = ''; private feedEl = h('ol', { class: 'feed' }); private clockEl = h('span', { class: 'clock' }); private dateEl = h('span', { class: 'date' }); private wxEl = h('span', { class: 'wx' }); private sumEl = h('p', { class: 'now' }); private nocEl = h('section', { class: 'noc', 'aria-label': 'Live now' }); private nocOpen: boolean = get('noc', typeof innerWidth === 'undefined' || innerWidth > 760); private nocT = 0; private tickEl = h('div', { class: 'tick', 'aria-hidden': 'true' }); private tickKey = ''; private tickCog = h('button', { class: 'tickcog', 'aria-label': 'Choose what shows in the ticker' }); private tickCard = h('div', { class: 'tickcard', hidden: true }); private tickCats = new Set<string>(get('tickcats', ['incidents', 'conditions', 'weather', 'live']) as string[]); private cmp = h('div', { class: 'cmp', title: 'Drag to rotate · double-click for north', 'aria-label': 'Compass: drag to rotate the view, double-click to face north' }); private cmpDial: SVGElement | null = null; private status = h('button', { class: 'status', title: 'Data Sources', onclick: () => this.toggle('sources') }); private bar = h('div', { class: 'tbar' }); private toast = h('div', { class: 'toast', role: 'status' }); private loadbar = h('div', { class: 'loadbar', role: 'status' }, h('i', { class: 'lspin', 'aria-hidden': 'true' }), h('span', {}, 'Gathering positions')); private loadT: ReturnType<typeof setTimeout> | undefined; private disc = h('p', { class: 'disc', hidden: true }, 'Automotive traffic simulated.'); poi: Poi[] = []; streets: [string, number, number][] = []; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[] = []; ambient = false; private feedOpen: boolean = get('feed', innerWidth > 760 && innerHeight > 520); private panelT = 0; private lastPanel = ''; notify: boolean = get('notify', false); hood: string | null = null;
-  private tab = ''; private tabbar = h('nav', { class: 'tabbar', 'aria-label': 'Live categories' }); private tabpanel = h('section', { class: 'tabpanel', hidden: true, 'aria-label': 'Category detail' }); private srcRecs = new Map<string, SourceRecord & { health?: SourceHealth | null; lastSuccess?: number | null }>();
+  private tab = ''; private connFilter = ''; private tabbar = h('nav', { class: 'tabbar', 'aria-label': 'Live categories' }); private tabpanel = h('section', { class: 'tabpanel', hidden: true, 'aria-label': 'Category detail' }); private srcRecs = new Map<string, SourceRecord & { health?: SourceHealth | null; lastSuccess?: number | null }>();
   constructor(private en: Engine, private live: Live, private fleet: Fleet, private world: World, private clock: Clock, private hooks: { radar: () => void; drawHood: (r: [number, number][] | null) => void; plain: (on: boolean) => void; overlays?: () => void; past?: PastMaps; future?: Future; tours?: Tours }) {
     this.opts = new DisplayOptions(en, this.panel);
     const btn = (id: string, icon: string, label: string, shortcut = '', desc = '', fn?: () => void) => h('button', { class: 'ib', id: 'b-' + id, 'aria-label': shortcut ? `${label} (${shortcut})` : label, ...(shortcut ? { 'aria-keyshortcuts': shortcut } : {}), onclick: fn ?? (() => this.toggle(id)) }, svg(icon), h('span', { class: 'ibl', 'aria-hidden': 'true' }, id === 'ambient' ? 'Flyover' : id.charAt(0).toUpperCase() + id.slice(1)), h('span', { class: 'tip', role: 'tooltip' }, h('span', { class: 'tiphd' }, label, shortcut ? h('kbd', {}, shortcut) : null), desc ? h('hr') : null, desc ? h('em', {}, desc) : null));
@@ -118,7 +125,7 @@ export class App {
   private setupTabs() { this.tabbar.replaceChildren(...App.TABS.map((t) => h('button', { class: 'tb', id: 'tab-' + t.id, 'aria-pressed': 'false', title: t.name, onclick: () => this.openTab(t.id) }, svg(iconPath(t.icon), 17), h('span', {}, t.name)))); }
   private openTab(id: string) {
     if (this.tab === id) { this.closeTab(); return; }
-    this.close(); this.tab = id; this.tabpanel.hidden = false; document.body.dataset.tab = id;
+    this.close(); this.tab = id; this.connFilter = ''; this.tabpanel.hidden = false; document.body.dataset.tab = id;
     for (const b of this.tabbar.children) b.setAttribute('aria-pressed', String(b.id === 'tab-' + id));
     // highlight the category on the map: make sure its layers are on (the two simulated/off-by-default overlays stay as they are)
     const t = App.TABS.find((x) => x.id === id); let changed = false;
@@ -146,11 +153,11 @@ export class App {
     const kc = new Map<string, number>(); for (const e of this.live.entities.values()) kc.set(e.kind, (kc.get(e.kind) ?? 0) + 1);
     const ec = new Map<string, number>(); for (const e of this.live.events.values()) { if (!this.world.isLive(e, now)) continue; ec.set(e.kind, (ec.get(e.kind) ?? 0) + 1); }
     const R: { label: string; value: string; sub?: string }[] = [];
-    const add = (label: string, value: string | number | null | undefined, sub?: string) => { if (value != null && value !== '') R.push({ label, value: String(value), sub: sub || undefined }); };
+    const add = (label: string, value: string | number | null | undefined, sub?: string) => { if (value != null && value !== '') R.push({ label: titleCase(label), value: String(value), sub: sub || undefined }); };
     if (id === 'air') {
       const air = g<any>('airportStatus'), rw = g<any>('runways'), atis = g<any>('atis'), tsa = g<any>('tsaWaits');
       add('Aircraft aloft', kc.get('aircraft') ?? 0);
-      if (air) add('FAA status', air.delays?.length ? `${air.delays.length} delay${air.delays.length > 1 ? 's' : ''}` : 'No delays');
+      if (air) add('FAA status', air.delays?.length ? `${air.delays.length} delay${air.delays.length > 1 ? 's' : ''}` : 'No delays', air.delays?.length ? undefined : 'nominal');
       if (rw && (rw.arrivals?.length || rw.departures?.length)) add('Runways', `${(rw.arrivals || []).join(', ') || '—'} arr`, `${(rw.departures || []).join(', ') || '—'} dep`);
       if (atis?.letter) add('ATIS', 'Info ' + atis.letter);
       if (tsa?.days) { const wk = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: CITY.tz }).format(now); const hr = +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: CITY.tz }).format(now) % 24; const w = tsa.days[wk]?.[hr]; if (w != null) add('TSA wait', `${w} min`, 'typical'); }
@@ -160,14 +167,14 @@ export class App {
       if (air?.aqi != null) add('Air quality', air.aqi, air.category);
       if (uv?.uv != null) add('UV index', uv.uv.toFixed(1), uv.maxToday != null ? `max ${uv.maxToday.toFixed(1)}` : undefined);
       add('Active alerts', (ec.get('weather-alert') ?? 0) + (ec.get('flood') ?? 0));
-      if (lt) add('Lightning', lt.active ? `${lt.paintedCells} cells` : 'None nearby');
+      if (lt) add('Lightning', lt.active ? `${lt.paintedCells} cells` : 'None nearby', lt.active ? 'active' : undefined);
       if (nm?.highC != null) add('Normal today', `${F(nm.highC)}° / ${F(nm.lowC)}°F`, nm.recordHighC != null ? `rec ${F(nm.recordHighC)}° (${nm.recordHighYear})` : undefined);
       if (rg?.meanPrecipMm) add('Rain, gauges', `${rg.meanPrecipMm} mm`, `${rg.gauges} gauges`);
     } else if (id === 'nature') {
       const au = g<any>('aurora'), sat = g<any>('satellites'), rv = g<any>('rivers'), wl = g<any>('wildlife'), sky = g<any>('sky'), ph = g<any>('phenology');
       if (au?.kp != null) add('Aurora Kp', au.kp.toFixed(1), au.kpPeakNext36h != null ? `peak ${au.kpPeakNext36h.toFixed(1)} /36h` : undefined);
       if (sat) add('Satellites up', sat.aboveHorizon, sat.visibleNow ? `${sat.visibleNow} visible` : undefined);
-      if (sky?.moon?.illumination != null) add('Moon', `${Math.round(sky.moon.illumination * 100)}% lit`, sky.moon.phase);
+      if (sky?.moon?.illumination != null) add('Moon', `${Math.round(sky.moon.illumination * 100)}% lit`, sky.moon.phase ? titleCase(sky.moon.phase) : undefined);
       if (rv?.gauges?.length) add('River gauges', rv.gauges.length);
       add('Earthquakes', ec.get('earthquake') ?? 0);
       if (wl?.observations48h != null) add('Wildlife, 48h', wl.observations48h);
@@ -187,6 +194,7 @@ export class App {
       if (kc.get('ev')) add('EV charging', kc.get('ev'));
       const net = g<any>('internet'); if (net?.probesOnline != null) add('Internet probes', net.probesOnline, net.droppedLastHour ? `${net.droppedLastHour} dropped/h` : 'stable');
     }
+    R.sort((a, b) => a.label.localeCompare(b.label));
     return R;
   }
   private renderTabPanel(id: string) {
@@ -200,24 +208,29 @@ export class App {
       const basis = bmap.get(rec.id) ?? (rec.class === 'simulated' ? 'simulated' : rec.class === 'scheduled' ? 'scheduled' : rec.class === 'live' || rec.class === 'near-real-time' ? 'observed' : 'ref');
       rows.push({ name: rec.name, state: hs.state, basis, count: (hs.events ?? 0) + (hs.entities ?? 0), newest: hs.newestObservation ?? hs.lastSuccess ?? rec.lastSuccess ?? 0 });
     }
-    rows.sort((a, b) => (b.count > 0 ? 1 : 0) - (a.count > 0 ? 1 : 0) || a.name.localeCompare(b.name));
+    rows.sort((a, b) => a.name.localeCompare(b.name));
+    // a connection's status group, for the filter: a feed not delivering is "offline" (red/amber dot), else by its basis
+    const catOf = (r: Row) => (r.state === 'error' || r.state === 'stale' ? 'offline' : r.basis === 'scheduled' ? 'scheduled' : r.basis === 'historical' || r.basis === 'ref' ? 'reference' : 'live');
+    const shownRows = this.connFilter ? rows.filter((r) => catOf(r) === this.connFilter) : rows;
     const dot = (st: string) => h('span', { class: 'hd ' + (st === 'ok' ? 'ok' : st === 'stale' ? 'stale' : st === 'error' ? 'err' : 'off') });
-    const line = (r: Row) => h('div', { class: 'tsrc', title: r.name + (r.state === 'ok' ? '' : ' · ' + r.state) }, dot(r.state), h('span', { class: 'tsn' }, r.name), h('b', { class: 'tsc' }, r.count ? r.count.toLocaleString() : ''), h('span', { class: 'tsa' }, r.newest ? 'updated ' + ago(now - r.newest) + ' ago' : r.state === 'starting' ? 'starting' : ''), this.badgeFor(r.basis));
-    const body: Node[] = rows.map(line);
+    const line = (r: Row) => h('div', { class: 'tsrc', title: r.name + (r.state === 'ok' ? '' : ' · ' + r.state) }, dot(r.state), h('span', { class: 'tsn' }, titleCase(r.name)), h('b', { class: 'tsc' }, r.count ? r.count.toLocaleString() : ''), h('span', { class: 'tsa' }, r.newest ? 'updated ' + ago(now - r.newest) + ' ago' : r.state === 'starting' ? 'starting' : ''), this.badgeFor(r.basis));
+    const body: Node[] = shownRows.map(line);
     // Streets: ambient street traffic is not a feed but belongs here as a SIMULATED row that toggles the cars on the map
-    if (id === 'streets') { const lt = layer('traffic'); body.push(h('button', { class: 'tsrc toggle' + (lt.on ? '' : ' off'), 'aria-pressed': String(lt.on), title: 'Simulated street traffic — turn the ambient cars ' + (lt.on ? 'off' : 'on'), onclick: () => { lt.on = !lt.on; this.layerChange(); this.renderLegend(); this.renderTabPanel('streets'); } }, h('span', { class: 'hd ' + (lt.on ? 'ok' : 'off') }), h('span', { class: 'tsn' }, lt.name), h('b', { class: 'tsc' }, ''), h('span', { class: 'tsa' }, lt.on ? 'shown on the map' : 'hidden'), h('span', { class: 'bdg b-sim' }, 'SIMULATED'))); }
+    if (id === 'streets' && !this.connFilter) { const lt = layer('traffic'); body.push(h('button', { class: 'tsrc toggle' + (lt.on ? '' : ' off'), 'aria-pressed': String(lt.on), title: 'Simulated street traffic — turn the ambient cars ' + (lt.on ? 'off' : 'on'), onclick: () => { lt.on = !lt.on; this.layerChange(); this.renderLegend(); this.renderTabPanel('streets'); } }, h('span', { class: 'hd ' + (lt.on ? 'ok' : 'off') }), h('span', { class: 'tsn' }, lt.name), h('b', { class: 'tsc' }, ''), h('span', { class: 'tsa' }, lt.on ? 'shown on the map' : 'hidden'), h('span', { class: 'bdg b-sim' }, 'SIMULATED'))); }
     let grid: Node | null = null;
     if (id === 'utilities') {
       const g = this.live.get<{ market: string; totalMw: number; mix: { fuel: string; mw: number }[] }>('grid');
       if (g?.mix?.length) { const tot = g.totalMw || g.mix.reduce((s, x) => s + x.mw, 0); grid = h('div', { class: 'tgrid' }, h('b', {}, `${g.market} grid`), h('span', { class: 'tgtot' }, `${(tot / 1000).toFixed(1)} GW`), h('span', { class: 'tgmix' }, ...g.mix.slice(0, 6).map((x) => h('em', {}, `${x.fuel} ${Math.round((x.mw / tot) * 100)}%`)))); }
     }
     const reads = this.tabReadings(id);
-    const readsEl = reads.length ? h('div', { class: 'treads' }, ...reads.map((r) => h('div', { class: 'tread' }, h('span', { class: 'trl' }, r.label), h('b', { class: 'trv' }, r.value), r.sub ? h('span', { class: 'trs' }, r.sub) : null))) : null;
-    const conns = rows.length ? h('div', { class: 'tcx' }, svg(I.pulse, 18), h('b', {}, 'Connections'), h('span', { class: 'tcxn' }, `${rows.length} live`)) : null;
+    const readsEl = reads.length ? h('div', { class: 'treads' }, ...reads.map((r) => h('div', { class: 'tread' }, h('span', { class: 'trl' }, r.label), h('span', { class: 'trr' }, h('b', { class: 'trv' }, r.value), r.sub ? h('em', { class: 'trs' }, r.sub) : null)))) : null;
+    const cats: [string, string][] = [['', 'All'], ['live', 'Live'], ['scheduled', 'Scheduled'], ['reference', 'Reference'], ['offline', 'Offline']];
+    const conns = rows.length ? h('div', { class: 'tcx' }, svg(I.pulse, 18), h('b', {}, 'Connections'), h('span', { class: 'tcxn' }, String(rows.length))) : null;
+    const chips = rows.length ? h('div', { class: 'tcf' }, ...cats.filter(([k]) => k === '' || rows.some((r) => catOf(r) === k)).map(([k, label]) => h('button', { class: 'tcfchip' + (this.connFilter === k ? ' on' : ''), onclick: () => { this.connFilter = this.connFilter === k ? '' : k; this.renderTabPanel(id); } }, label, k ? h('em', {}, String(rows.filter((r) => catOf(r) === k).length)) : null))) : null;
     this.tabpanel.replaceChildren(...([
       h('div', { class: 'tph' }, svg(iconPath(t.icon), 16), h('h2', {}, t.name), h('button', { class: 'x', 'aria-label': 'Close', onclick: () => this.closeTab() }, svg(I.x, 14))),
-      grid, readsEl, conns,
-      body.length ? h('div', { class: 'tpbody' }, ...body) : h('p', { class: 'quiet tpempty' }, `No live ${t.name.toLowerCase()} feeds are running here right now.`)].filter(Boolean) as Node[]));
+      grid, readsEl, conns, chips,
+      body.length ? h('div', { class: 'tpbody' }, ...body) : h('p', { class: 'quiet tpempty' }, this.connFilter ? `No ${this.connFilter} connections.` : `No live ${t.name.toLowerCase()} feeds are running here right now.`)].filter(Boolean) as Node[]));
   }
   // ------------------------------------------------------------ masthead
   private renderMast() {
