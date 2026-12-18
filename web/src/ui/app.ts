@@ -155,9 +155,15 @@ export class App {
     const body: Node[] = rows.map(line);
     // Streets: ambient street traffic is not a feed but belongs here as a SIMULATED row that toggles the cars on the map
     if (id === 'streets') { const lt = layer('traffic'); body.push(h('button', { class: 'tsrc toggle' + (lt.on ? '' : ' off'), 'aria-pressed': String(lt.on), title: 'Simulated street traffic — turn the ambient cars ' + (lt.on ? 'off' : 'on'), onclick: () => { lt.on = !lt.on; this.layerChange(); this.renderLegend(); this.renderTabPanel('streets'); } }, h('span', { class: 'hd ' + (lt.on ? 'ok' : 'off') }), h('span', { class: 'tsn' }, lt.name), h('b', { class: 'tsc' }, ''), h('span', { class: 'tsa' }, lt.on ? 'shown on the map' : 'hidden'), h('span', { class: 'bdg b-sim' }, 'SIMULATED'))); }
-    this.tabpanel.replaceChildren(
+    let extra: Node | null = null;
+    if (id === 'utilities') {
+      const g = this.live.get<{ market: string; totalMw: number; mix: { fuel: string; mw: number }[] }>('grid');
+      if (g?.mix?.length) { const tot = g.totalMw || g.mix.reduce((s, x) => s + x.mw, 0); extra = h('div', { class: 'tgrid' }, h('b', {}, `${g.market} grid`), h('span', { class: 'tgtot' }, `${(tot / 1000).toFixed(1)} GW`), h('span', { class: 'tgmix' }, ...g.mix.slice(0, 6).map((x) => h('em', {}, `${x.fuel} ${Math.round((x.mw / tot) * 100)}%`)))); }
+    }
+    this.tabpanel.replaceChildren(...([
       h('div', { class: 'tph' }, svg(iconPath(t.icon), 16), h('h2', {}, t.name), h('button', { class: 'x', 'aria-label': 'Close', onclick: () => this.closeTab() }, svg(I.x, 14))),
-      body.length ? h('div', { class: 'tpbody' }, ...body) : h('p', { class: 'quiet tpempty' }, `No live ${t.name.toLowerCase()} feeds are running here right now.`));
+      extra,
+      body.length ? h('div', { class: 'tpbody' }, ...body) : h('p', { class: 'quiet tpempty' }, `No live ${t.name.toLowerCase()} feeds are running here right now.`)].filter(Boolean) as Node[]));
   }
   // ------------------------------------------------------------ masthead
   private renderMast() {

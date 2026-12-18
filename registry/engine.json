@@ -536,6 +536,27 @@
   "adapter": "server/src/adapters/civic/outages.ts"
  },
  {
+  "id": "miso-grid",
+  "name": "MISO grid: generation by fuel",
+  "provider": "Midcontinent Independent System Operator (MISO)",
+  "category": "utilities",
+  "docs": "https://www.misoenergy.org/markets-and-operations/real-time--market-data/market-reports/",
+  "endpoint": "https://public-api.misoenergy.org/api/FuelMix",
+  "dataType": "JSON real-time fuel mix",
+  "coverage": "The MISO market footprint (central US); shown for cities in MISO",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "not published; polled every 5 min",
+  "updateFrequency": "~5 min",
+  "observedLatency": null,
+  "license": "MISO public market data; attribute MISO",
+  "class": "live",
+  "status": "verified",
+  "tested": null,
+  "limitations": "Region-gated: runs only for cities in the MISO footprint (so Atlanta, in the Southern Company area, gets no feed). Market-wide totals, not a single city. The anonymous JSON endpoint has no key; an X-API-Key tier is paid.",
+  "adapter": "server/src/adapters/civic/grid.ts"
+ },
+ {
   "id": "faa-nas",
   "name": "FAA NAS airport status",
   "provider": "FAA ATCSCC",
