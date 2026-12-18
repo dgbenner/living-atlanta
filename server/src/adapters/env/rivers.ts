@@ -11,7 +11,7 @@ const STATE_TAIL = new RegExp(`,?\\s+(${[...(CITY.areas?.states ?? [])].map((s) 
 const PARAM: Record<string, [string, string, (v: number) => number]> = {
   '00060': ['Flow', 'm³/s', (v) => v * 0.0283168], '00065': ['Gauge height', 'm', (v) => v * FT], '00062': ['Reservoir elevation', 'm', (v) => v * FT],
   '62623': ['Estuary elevation', 'm', (v) => v * FT], '63160': ['Elevation', 'm NAVD88', (v) => v * FT], '00010': ['Water', '°C', (v) => v], '00020': ['Air', '°C', (v) => v],
-  '00095': ['Conductance', 'µS/cm', (v) => v], '00300': ['Dissolved oxygen', 'mg/L', (v) => v], '00400': ['pH', '', (v) => v], '63680': ['Turbidity', 'FNU', (v) => v],
+  '00095': ['Conductance', 'µS/cm', (v) => v], '00300': ['Dissolved oxygen', 'mg/L', (v) => v], '00400': ['pH', '', (v) => v], '63680': ['Turbidity', 'FNU', (v) => v], '99133': ['Nitrate', 'mg/L as N', (v) => v],
   '00045': ['Rain', 'mm', (v) => v * 25.4], '72019': ['Depth to groundwater', 'm', (v) => v * FT], '00035': ['Wind', 'm/s', (v) => v * 0.44704], '00036': ['Wind from', '°', (v) => v],
 };
 const title = (s: string) => s.toLowerCase().replace(/(^|[\s,(/-])([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/\b(At|Near|Nr|In|Of|On|To|The|Below|Above)\b/g, (w) => (w === 'Nr' ? 'near' : w.toLowerCase())).replace(STATE_TAIL, '').replace(/\bR\b/, 'River').replace(/\bBk\b|\bBrk\b/, 'Brook').replace(/\bRes\.?(?=[,\s]|$)/, 'Reservoir').replace(/,(?=\S)/g, ', ');
