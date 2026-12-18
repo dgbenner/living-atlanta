@@ -1,4 +1,4 @@
-# Living MSP & Atlanta — Guide
+# Living Atlanta and Living Minneapolis–St. Paul — Guide
 
 *What this is, what it does, and what every control on the screen means. Start here before building on it.*
 
@@ -27,7 +27,7 @@ It is **not a navigation tool.** It is closer to an *ambient instrument* — a l
 
 ## 2. This repository
 
-A fork of [living-dc](https://github.com/asbadatala/living-dc) (itself built on [living-boston](https://github.com/RealMithrandir/living-boston), MIT). It adds and runs two cities:
+The engine runs two cities:
 
 | City | Command | Live |
 |---|---|---|
@@ -137,4 +137,4 @@ Adapters auto-load from `server/src/adapters/` (all cities) and `cities/<id>/ada
 
 ---
 
-*Living MSP & Atlanta. An independent experiment on top of the Living World engine. Not affiliated with or endorsed by any data provider.*
+*Living Atlanta and Living Minneapolis–St. Paul. An independent experiment. Not affiliated with or endorsed by any data provider.*
