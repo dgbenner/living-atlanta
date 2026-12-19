@@ -130,20 +130,23 @@ body.night.city-labels .lb:not(.water){color:#fffdf6;text-shadow:0 0 3px #11131a
 .d-cities .cities em{font-style:normal;font-family:var(--ui);font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
 
 /* command-center tabs: a row just above the ticker, with a panel that slides up (Phase 2) */
-.tabbar{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:4;display:flex;gap:2px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;background:#0d1116f2;border:1px solid var(--line);border-radius:6px;padding:4px;box-shadow:0 2px 22px #0007;backdrop-filter:blur(4px)}
+.tabdock{position:absolute;left:0;right:0;bottom:34px;z-index:4;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.tabdock>*{pointer-events:auto}
+.tabbar{flex:none;display:flex;gap:2px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;background:#0d1116f2;border:1px solid var(--line);border-radius:6px;padding:4px;box-shadow:0 2px 22px #0007;backdrop-filter:blur(4px)}
 .tabbar::-webkit-scrollbar{display:none}
+body[data-tab] .tabbar{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent;box-shadow:0 2px 22px #0007;position:relative;z-index:1}
 .tb{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:4px;color:var(--dim);font:600 12.5px var(--ui);white-space:nowrap}
 .tb svg{color:var(--faint)}
 .tb:hover{color:var(--ink);background:#f2eee50f}
 .tb[aria-pressed=true]{color:var(--ink);background:#f2eee518}
 .tb[aria-pressed=true] svg{color:var(--acc)}
-.tabpanel{position:absolute;left:0;right:0;bottom:84px;z-index:4;max-height:min(50vh,430px);overflow-y:auto;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 30px #0009;padding:14px 24px 18px;animation:slideup .22s ease-out;scrollbar-width:thin;scrollbar-color:#fff3 transparent}
+.tabpanel{align-self:stretch;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 30px #0009;padding:14px 24px 18px;animation:slideup .22s ease-out}
 @keyframes slideup{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 .tph{display:flex;align-items:center;gap:10px;margin:0 auto 10px;max-width:1100px}
 .tph svg{color:var(--acc)}
 .tph h2{font:600 15px var(--display);color:var(--ink);margin-right:auto}
 .tph .x{position:static}
-.tpbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:1px 32px;max-width:1120px;margin:0 auto;max-height:30vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#fff3 transparent;padding-right:4px}
+.tpbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:1px 32px;width:100%;max-width:1120px;margin:0 auto;max-height:min(32vh,300px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#fff3 transparent;padding-right:4px}
 .tsrc{display:grid;grid-template-columns:10px 1fr auto auto 82px;align-items:center;gap:11px;padding:7px 6px;border-radius:7px;width:100%}
 .tsrc:hover{background:#f2eee50c}
 .tsrc.toggle.off{opacity:.55}
@@ -191,6 +194,6 @@ body.night.city-labels .lb:not(.water){color:#fffdf6;text-shadow:0 0 3px #11131a
 .pinrow .prx{color:var(--faint);display:grid;place-items:center;width:18px;height:18px;border-radius:4px;align-self:center}
 .pinrow .prx:hover{color:var(--ink);background:#f2eee514}
 body:has(.tabpanel:not([hidden])) .rcol,body:has(.tabpanel:not([hidden])) .feedbox,body:has(.tabpanel:not([hidden])) .status,body:has(.tabpanel:not([hidden])) .disc{opacity:0;pointer-events:none;transition:opacity .2s}
-.ambient .tabbar,.ambient .tabpanel{opacity:0;pointer-events:none!important}
+.ambient .tabdock{opacity:0;pointer-events:none!important}
 .card{bottom:84px}
-@media(max-width:760px){.tabbar{bottom:12px;max-width:calc(100vw - 12px)}.tb{padding:8px 11px}.tb span{display:none}.tabpanel{bottom:60px;padding:12px 14px 16px}.tpbody{grid-template-columns:1fr}}
+@media(max-width:760px){.tabdock{bottom:12px}.tabbar{max-width:calc(100vw - 12px)}.tb{padding:8px 11px}.tb span{display:none}.tabpanel{padding:12px 14px 16px}.tpbody{grid-template-columns:1fr;max-height:34vh}}
