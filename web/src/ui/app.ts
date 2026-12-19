@@ -374,7 +374,8 @@ export class App {
   private riding: string | null = null; private rideTimer: ReturnType<typeof setInterval> | null = null; private rideOpened = false;
   ride() {
     if (this.sel?.t !== 'entity') return; const id = this.sel.id, rig = this.en.rig, t0 = this.fleet.tracks.get(id); if (!t0) return;
-    if (!onCity(t0.x, t0.z)) { rig.flyTo(frameActivity(t0.x, t0.z, rig.goal, rig.cam.aspect || 1, 2600)); this.refreshPanel(true); return; }
+    // POV is first-person from the vehicle, so where it sits relative to the baked tiles does not matter -- a plane
+    // out past the city is exactly the ride you want. No onCity gate here (unlike follow, which orbits the ground).
     // first person: the eye sits at the vehicle, looking forward along its heading; the vehicle itself is hidden
     const air = t0.kind === 'aircraft' || t0.kind === 'helicopter', sea = t0.kind === 'ferry' || t0.kind === 'vessel';
     rig.startRide(() => this.fleet.ridePose(id), air ? { eye: 3, ahead: 700, basePitch: -10, minPitch: -80, maxPitch: 85 } : sea ? { eye: 6, ahead: 360, basePitch: 0, minPitch: 0, maxPitch: 85 } : { eye: 5, ahead: 240, basePitch: 0, minPitch: 0, maxPitch: 85 });
@@ -386,7 +387,7 @@ export class App {
     }, 120); }
     this.refreshPanel(true);
   }
-  follow() { if (this.sel?.t !== 'entity') return; const id = this.sel.id, t = this.fleet.tracks.get(id), rig = this.en.rig; if (this.riding) { this.fleet.hidden.clear(); this.riding = null; } if (t && !onCity(t.x, t.z)) { rig.flyTo(frameActivity(t.x, t.z, rig.goal, rig.cam.aspect || 1, 2600)); this.refreshPanel(true); return; } rig.startFollow(() => this.fleet.pos(id)); if (rig.goal.dist > 5200) rig.goal.dist = 1900; this.refreshPanel(true); }
+  follow() { if (this.sel?.t !== 'entity') return; const id = this.sel.id, t = this.fleet.tracks.get(id), rig = this.en.rig; if (this.riding) { this.fleet.hidden.clear(); this.riding = null; } const air = t?.kind === 'aircraft' || t?.kind === 'helicopter'; if (t && !air && !onCity(t.x, t.z)) { rig.flyTo(frameActivity(t.x, t.z, rig.goal, rig.cam.aspect || 1, 2600)); this.refreshPanel(true); return; } rig.startFollow(() => this.fleet.pos(id)); if (rig.goal.dist > 5200) rig.goal.dist = 1900; this.refreshPanel(true); }
   // leave the first-person view and pull back to a normal framing of the vehicle, so it's clear what you were riding
   stopRide() { const id = this.riding; this.en.rig.endRide(); this.fleet.hidden.clear(); this.riding = null; const t = id ? this.fleet.tracks.get(id) : null; if (t && onCity(t.x, t.z)) this.en.rig.flyTo(frameActivity(t.x, t.z, this.en.rig.goal, this.en.rig.cam.aspect || 1, 1900), 1.2); this.refreshPanel(true); }
   tick(now: number) { if (now - this.panelT > 900) { this.panelT = now; this.refreshPanel(false); } if (this.ambient && now > this.cineHold && now > this.cineNext) this.cinematic(now); if (this.tourOn && now > this.tourNext) this.tourStep(now);
