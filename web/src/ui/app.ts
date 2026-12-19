@@ -232,7 +232,7 @@ export class App {
     reads.sort((a, b) => (pinned(b.label) ? 1 : 0) - (pinned(a.label) ? 1 : 0) || a.label.localeCompare(b.label));
     const readsEl = reads.length ? h('div', { class: 'treadwrap' },
       h('p', { class: 'pinhint' }, svg(I.places, 12), h('em', {}, 'Click to pin')),
-      h('div', { class: 'treads' }, ...reads.map((r) => h('button', { class: 'tread' + (pinned(r.label) ? ' pinned' : ''), title: (pinned(r.label) ? 'Unpin ' : 'Pin ') + r.label, onclick: () => this.togglePin(id, r.label) }, h('span', { class: 'trl' }, r.label), h('span', { class: 'trr' }, h('b', { class: 'trv' }, r.value), r.sub ? h('em', { class: 'trs' }, r.sub) : null))))) : null;
+      h('div', { class: 'treads' }, ...reads.map((r) => h('button', { class: 'tread' + (pinned(r.label) ? ' pinned' : ''), title: (pinned(r.label) ? 'Unpin ' : 'Pin ') + r.label, onclick: () => this.togglePin(id, r.label) }, h('b', { class: 'trv' }, r.value), h('span', { class: 'trl' }, r.label), h('em', { class: 'trs' }, r.sub || ''))))) : null;
     const cats: [string, string][] = [['', 'All'], ['live', 'Live'], ['scheduled', 'Scheduled'], ['reference', 'Reference'], ['offline', 'Offline']];
     const conns = rows.length ? h('div', { class: 'tcx' }, svg(I.pulse, 18), h('b', {}, 'Connections'), h('span', { class: 'tcxn' }, String(rows.length))) : null;
     const chips = rows.length ? h('div', { class: 'tcf' }, ...cats.filter(([k]) => k === '' || rows.some((r) => catOf(r) === k)).map(([k, label]) => h('button', { class: 'tcfchip' + (this.connFilter === k ? ' on' : ''), onclick: () => { this.connFilter = this.connFilter === k ? '' : k; this.renderTabPanel(id); } }, label, k ? h('em', {}, String(rows.filter((r) => catOf(r) === k).length)) : null))) : null;
