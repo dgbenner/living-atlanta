@@ -37,6 +37,9 @@
     "climate": "ATLthr 9",
     "airnow": ["Atlanta", "GA"]
   },
+  "reservoirs": [
+    { "id": "02334400", "label": "Lake Lanier", "full": 1071 }
+  ],
   "transit": [
     {
       "id": "marta",
