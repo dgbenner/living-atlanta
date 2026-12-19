@@ -186,6 +186,12 @@ export interface City {
   /** Where national event feeds look: miles about the centre for ticketing, and NPS park codes for the parks calendar. */
   events?: { radiusMi?: number; npsParks?: string[] };
   /**
+   * Named USGS reservoirs or lakes to read even when they sit outside `bounds` (a city's drinking-water supply often
+   * does). Each is a USGS site number with a display `label`; `full` is the full-pool elevation in feet, if known, so
+   * the readout can show how far below full the water sits. Fetched keyless by the usgs-reservoirs feed.
+   */
+  reservoirs?: { id: string; label: string; full?: number }[];
+  /**
    * Optional products baked beside the tiles. Each is fetched only when true.
    * A city that does not bake them leaves the flag false so the page does not 404.
    */
@@ -323,6 +329,10 @@ export function check(c: any, id: string): City {
   if (c.airports !== undefined) {
     if (!Array.isArray(c.airports)) bad('"airports" is a list');
     for (const a of c.airports) if (typeof a?.name !== 'string' || !a.name || typeof a.iata !== 'string' || !a.iata || typeof a.icao !== 'string' || !a.icao || !num(a.lat, -90, 90) || !num(a.lon, -180, 180) || (a.aliases !== undefined && (!Array.isArray(a.aliases) || a.aliases.some((x: unknown) => typeof x !== 'string' || !x)))) bad('"airports" entries need name, iata, icao, lat and lon');
+  }
+  if (c.reservoirs !== undefined) {
+    if (!Array.isArray(c.reservoirs)) bad('"reservoirs" is a list');
+    for (const rr of c.reservoirs) if (typeof rr?.id !== 'string' || !rr.id || typeof rr.label !== 'string' || !rr.label || (rr.full !== undefined && !num(rr.full, -2000, 30000))) bad('"reservoirs" entries need id and label (full optional, in feet)');
   }
   if (c.noTrees !== undefined && (!Array.isArray(c.noTrees) || c.noTrees.length > 16 || c.noTrees.some((b: unknown) => !Array.isArray(b) || b.length !== 4 || !b.every((v) => num(v, -2e5, 2e5)) || !((b as number[])[0] < (b as number[])[2] && (b as number[])[3] < (b as number[])[1])))) bad('"noTrees" is at most 16 [west, north, east, south] boxes in metres, west < east and south < north');
   if (c.showcase !== undefined) {

@@ -177,6 +177,8 @@ export class App {
       if (sat) add('Satellites up', sat.aboveHorizon, sat.visibleNow ? `${sat.visibleNow} visible` : undefined);
       if (sky?.moon?.illumination != null) add('Moon', `${Math.round(sky.moon.illumination * 100)}% lit`, sky.moon.phase ? titleCase(sky.moon.phase) : undefined);
       if (rv?.gauges?.length) add('River gauges', rv.gauges.length);
+      const rsv = g<any>('reservoir');
+      if (rsv?.sites?.length) for (const s of rsv.sites) add(s.label, `${Math.round(s.elevFt)} ft`, s.belowFullFt != null ? (s.belowFullFt <= 0.1 && s.belowFullFt >= -0.1 ? 'at full pool' : s.belowFullFt < 0 ? `${(-s.belowFullFt).toFixed(1)} ft above full pool` : `${s.belowFullFt.toFixed(1)} ft below full pool`) : s.storageKaf != null ? `${(s.storageKaf * 1000).toLocaleString()} acre-ft` : undefined);
       add('Earthquakes', ec.get('earthquake') ?? 0);
       if (wl?.observations48h != null) add('Wildlife, 48h', wl.observations48h);
       if (ph?.plants != null) add('Plants tracked', ph.plants);
@@ -340,7 +342,8 @@ export class App {
     // live data from the feeds behind the tabs, so the numbers show in the ticker too
     const aq = this.live.get<any>('air'); if (aq?.aqi != null) items.push({ icon: 'cloud', text: `Air Quality ${aq.aqi}${aq.category ? ' ' + aq.category : ''}`, cls: 's', cat: 'live' });
     const au = this.live.get<any>('aurora'); if (au?.kp != null) items.push({ icon: 'star', text: `Aurora Kp ${au.kp.toFixed(1)}`, cls: 's', cat: 'live' });
-    const grid = this.live.get<any>('grid'); if (grid?.totalMw) items.push({ icon: 'bolt', text: `${grid.market} Grid ${(grid.totalMw / 1000).toFixed(1)} GW`, cls: 's', cat: 'live' });
+    const grid = this.live.get<any>('grid') ?? this.live.get<any>('eia'); if (grid?.totalMw) items.push({ icon: 'bolt', text: `${grid.market} Grid ${(grid.totalMw / 1000).toFixed(1)} GW`, cls: 's', cat: 'live' });
+    const rsv = this.live.get<any>('reservoir'); if (rsv?.sites?.[0]?.elevFt != null) { const s = rsv.sites[0]; items.push({ icon: 'drop', text: `${s.label} ${Math.round(s.elevFt)} ft${s.belowFullFt != null && s.belowFullFt > 0.1 ? ` (${s.belowFullFt.toFixed(1)} ft low)` : ''}`, cls: 's', cat: 'live' }); }
     let aircraft = 0, onT = 0, delT = 0; for (const e of this.live.entities.values()) { if (e.kind === 'aircraft') aircraft++; const d = (e.props as any).delay; if (typeof d === 'number') { if (Math.abs(d) < 60) onT++; else delT++; } }
     if (aircraft) items.push({ icon: 'plane', text: `${aircraft} Aircraft Aloft`, cls: 's', cat: 'live' });
     if (onT + delT) items.push({ icon: 'train', text: `Transit ${Math.round((onT / (onT + delT)) * 100)}% On Time`, cls: 's', cat: 'live' });

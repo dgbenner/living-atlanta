@@ -578,6 +578,27 @@
   "adapter": "server/src/adapters/civic/eia-grid.ts"
  },
  {
+  "id": "usgs-reservoirs",
+  "name": "Reservoir and lake levels",
+  "provider": "USGS Water Data",
+  "category": "water",
+  "docs": "https://waterservices.usgs.gov/docs/instantaneous-values/instantaneous-values-details/",
+  "endpoint": "https://waterservices.usgs.gov/nwis/iv/",
+  "dataType": "JSON instantaneous values",
+  "coverage": "Named reservoirs in the city file, including supply lakes outside the map bounds (e.g. Lake Lanier for Atlanta)",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "undocumented; polled every 30 min",
+  "updateFrequency": "~15 to 60 min",
+  "observedLatency": null,
+  "license": "US Government work, public domain",
+  "class": "near-real-time",
+  "status": "verified",
+  "tested": null,
+  "limitations": "Runs only for cities that name reservoir sites. Surface elevation and storage, where the site reports them; provisional data.",
+  "adapter": "server/src/adapters/civic/reservoirs.ts"
+ },
+ {
   "id": "faa-nas",
   "name": "FAA NAS airport status",
   "provider": "FAA ATCSCC",
