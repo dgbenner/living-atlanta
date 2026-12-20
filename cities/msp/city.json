@@ -100,7 +100,7 @@
     ["Lake Phalen", { "x": 9547, "z": -2389, "dist": 3040, "az": 45, "tilt": 30 }],
     ["Crosby Farm Regional Park", { "x": 789, "z": 6112, "dist": 2720, "az": 45, "tilt": 28 }],
     ["Highland Park", { "x": -552, "z": 5001, "dist": 3200, "az": 45, "tilt": 30 }],
-    ["The Plaza", { "x": -1144, "z": 5612, "dist": 2240, "az": 45, "tilt": 30 }]
+    ["The Plaza", { "x": 1333, "z": 6579, "dist": 2240, "az": 45, "tilt": 30 }]
   ],
   "domes": [
     { "name": "Minnesota State Capitol", "kind": "capitol", "x": 6139, "z": 522 },
