@@ -113,7 +113,8 @@ body.night.city-labels .lb:not(.water){color:#fffdf6;text-shadow:0 0 3px #11131a
 
 /* toolbar icon labels (desktop only; hidden on phone widths) */
 .ibl{display:none}
-.camrd{display:none;font:600 10px/1.5 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#f2eee5a6;font-variant-numeric:tabular-nums;margin:4px 0 0}
+.camrd{display:none;font:400 11px/1.4 var(--ui);color:#f2eee5d9;font-variant-numeric:tabular-nums;margin:4px 0 0}
+.mast .camrd{font-size:11px}
 @media(min-width:761px){
   .ib{width:auto;height:auto;min-width:48px;padding:4px 7px 3px;gap:3px}
   .ibl{display:block;font:600 9.5px/1 var(--display);letter-spacing:0;text-transform:none;color:var(--dim)}
