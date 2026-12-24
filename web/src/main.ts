@@ -143,7 +143,9 @@ canvas.addEventListener('click', (e) => {
   const m = landmarkBlocksOverlay(b, g, models, genericName) ? null : world.pick(x, y);
   if (m) { app.select({ t: m.ev ? 'event' : 'entity', id: m.id }); return; }
   const t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight);
-  if (t) { app.select({ t: 'entity', id: t.e.id }); return; }
+  // A click on a vehicle while the flyover is running drops out of it and goes straight to follow,
+  // landing on the vehicle's card (Stop following / POV) rather than selecting behind the hidden panel.
+  if (t) { if (app.ambient) { app.setAmbient(false); app.select({ t: 'entity', id: t.e.id }); app.follow(); } else app.select({ t: 'entity', id: t.e.id }); return; }
   const f = ray ? future.pick(ray) : null;
   if (f && (!b || f.dist <= ray!.origin.distanceTo(b.point))) { app.select({ t: 'building', name: f.m.n, x: (f.m.b[0] + f.m.b[2]) / 2, z: (f.m.b[1] + f.m.b[3]) / 2, top: f.m.b[5], base: f.m.b[4], kick: f.m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: f.m.p } }); return; }
   const routed = routeLandmarkPick(b, g, models, genericName);
